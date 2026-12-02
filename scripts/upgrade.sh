@@ -20,7 +20,8 @@
 #      not on UTC) so a tag scan logs your local day
 #   4. with the rclone overlay: copies an existing rclone config into the
 #      writable directory the overlay mounts
-#   5. `git pull --ff-only`, stamps the build SHA
+#   5. `git pull --ff-only`, stamps the build SHA, and pulls the sidecar
+#      images (Caddy, autoheal…) so their floating tags move too
 #   6. `docker compose build`, then `up -d`
 #   7. waits for the container's healthcheck (/health/ready) to pass
 #   8. restarts any Caddy container whose served Caddyfile differs from the
@@ -234,6 +235,19 @@ refresh_caddy() {
   done
 }
 
+# Refresh every image compose does NOT build — Caddy, autoheal, the backup
+# sidecars. Their tags float (`caddy:2-alpine`) but `up -d` only pulls an image
+# that is missing, so each stayed on whatever was current the day the host first
+# started it: production's Caddy was two releases behind on 2026-12-01. The
+# app's own base images need nothing here; BuildKit re-resolves every `FROM`
+# against the registry on each build. A registry that cannot be reached costs
+# the refresh, never the upgrade: the images already on disk still run.
+pull_sidecar_images() {
+  log "pulling sidecar images"
+  docker compose pull --quiet --ignore-buildable \
+    || warn "could not pull the sidecar images; keeping the ones already here"
+}
+
 # Drop the build cache THIS build did not use, and keep all of what it did.
 #
 # Both earlier rules failed in opposite directions on the Pi:
@@ -283,6 +297,7 @@ main() {
   if [ "$pull" = 1 ]; then
     log "pulling"
     git pull --ff-only
+    pull_sidecar_images
   fi
   if [ -x scripts/stamp-build.sh ]; then
     scripts/stamp-build.sh >/dev/null 2>&1 || warn "could not stamp the build SHA"

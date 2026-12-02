@@ -811,8 +811,10 @@ to remember between releases. It:
    host is on UTC, which it will not guess is yours;
 4. with the rclone overlay, copies an existing `rclone.conf` into the writable
    directory the overlay mounts (never over one already there);
-5. `git pull --ff-only`, stamps the build SHA, `docker compose build`,
-   `docker compose up -d`;
+5. `git pull --ff-only`, stamps the build SHA, pulls the images compose does
+   not build (Caddy, autoheal, the backup sidecars — `up -d` alone would keep
+   the copy from the day each was first started; a registry it cannot reach
+   only warns), then `docker compose build`, `docker compose up -d`;
 6. waits for the container's healthcheck (`/health/ready`) to pass, and shows
    the last log lines if it does not;
 7. restarts a Caddy container whose served Caddyfile no longer matches the
@@ -825,7 +827,7 @@ to remember between releases. It:
    does not work: one build uses about 12 GB of cache, so any smaller cap
    deletes what the next build needs and it re-downloads everything.)
 
-`--no-pull` rebuilds the current checkout without pulling.
+`--no-pull` rebuilds the current checkout without pulling code or images.
 
 > **Upgrading by hand instead?** Use the same `-f` flags you deploy with
 > (or set `COMPOSE_FILE` in `.env` once, as the script does). Compose applies

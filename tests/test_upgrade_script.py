@@ -248,6 +248,36 @@ async def test_the_prune_keeps_everything_this_build_used(sandbox, tmp_path):
     assert 600 <= window <= 960, f"window {window}s must reach back to the build's start"
 
 
+async def test_sidecar_images_are_pulled_and_the_built_one_is_not(sandbox, tmp_path):
+    """`up -d` pulls only a MISSING image, so `caddy:2-alpine` and friends
+    stayed on the day-one download (production's Caddy: two releases behind).
+    `--ignore-buildable` keeps compose from looking for `headroom:latest` on a
+    registry — it exists only as this host's build."""
+    calls = tmp_path / "calls"
+    _stub(sandbox["bin"], "docker", f'echo "$*" >> "{calls}"\n')
+    sandbox["run"]("pull_sidecar_images")
+    words = calls.read_text().split()
+    assert words[:2] == ["compose", "pull"]
+    assert "--ignore-buildable" in words
+
+
+async def test_an_unreachable_registry_does_not_stop_the_upgrade(sandbox):
+    """Under `set -euo pipefail` a failed pull would abort before the build;
+    the images already on disk still run, so it warns and carries on."""
+    _stub(sandbox["bin"], "docker", 'echo "dial tcp: lookup registry-1.docker.io: no such host" >&2; exit 1\n')
+    result = sandbox["run"]("pull_sidecar_images; echo carried-on")
+    assert "carried-on" in result.stdout
+    assert "keeping the ones already here" in result.stderr
+
+
+async def test_main_pulls_the_sidecars_only_when_it_pulls_the_code():
+    """`--no-pull` means "build what is checked out, fetch nothing"."""
+    source = SCRIPT.read_text()
+    block = source[source.index('if [ "$pull" = 1 ]; then'):]
+    block = block[: block.index("\n  fi\n")]
+    assert "git pull --ff-only" in block and "pull_sidecar_images" in block
+
+
 async def test_the_prune_refuses_to_guess_when_the_build_started(sandbox):
     """Without the start time there is no safe window: `main` must pass it."""
     result = sandbox["run"]("prune_build_cache", check=False)
