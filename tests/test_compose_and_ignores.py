@@ -16,6 +16,8 @@ stand in for the thing it describes.
 
 from __future__ import annotations
 
+import importlib
+import os
 import re
 import shlex
 from pathlib import Path
@@ -136,6 +138,31 @@ async def test_numba_caches_on_the_tmpfs_and_nowhere_that_persists():
         f"{path} is not on a tmpfs the container mounts ({tmpfs})"
     )
     assert not path.startswith("/data"), f"{path} would persist on the volume"
+
+
+async def test_onnxruntime_telemetry_is_off_at_build_and_at_runtime():
+    """onnxruntime 1.32 reports to Microsoft from every session unless told
+    not to, and the image opens a session twice: baking the model at build
+    time and cutting photos at runtime. Set in the stage both inherit, before
+    either can run; `background_removal` carries the bare-metal copy."""
+    parent: dict[str, str] = {}
+    env: dict[str, str] = {}
+    stage = ""
+    for keyword, args in dockerfile_instructions():
+        if keyword == "FROM":
+            image, _, stage = args.partition(" AS ")
+            parent[stage] = image.split()[-1]
+        elif keyword == "ENV":
+            env[stage] = env.get(stage, "") + " " + args
+    assert re.search(r"\bORT_DISABLE_TELEMETRY=1\b", env.get("base", "")), (
+        "the base stage must disable it"
+    )
+    assert parent["python-base"] == "base", "the model bake must inherit it"
+    assert parent["runtime"] == "base", "the running image must inherit it"
+
+    os.environ.pop("ORT_DISABLE_TELEMETRY", None)
+    importlib.reload(importlib.import_module("headroom.services.background_removal"))
+    assert os.environ.get("ORT_DISABLE_TELEMETRY") == "1", "bare metal must disable it too"
 
 
 async def test_nothing_the_app_executes_is_owned_by_the_runtime_user():
