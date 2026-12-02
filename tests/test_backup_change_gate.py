@@ -117,7 +117,9 @@ async def test_a_real_edit_still_opens_the_gate(file_engine, monkeypatch):
 
     async with factory() as db:
         hat = await db.get(Hat, hat_id)
-        hat.resale_price = 95.0
+        # Something a restore needs back. A bare `resale_price` write is what
+        # a sweep does, and a scraped median is not a change (2.86.0).
+        hat.owner_notes = "found at the swap meet"
         await db.commit()
 
     assert backup_service._data_fingerprint_sync() != before
