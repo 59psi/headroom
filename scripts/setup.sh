@@ -182,7 +182,7 @@ node_range() {
 # does — the exact drift this script exists to prevent. Keep NPM_MIN_MAJOR and
 # NPM_INSTALL in step with the Dockerfile when either moves.
 NPM_MIN_MAJOR=12
-NPM_INSTALL="12.2.0"
+NPM_INSTALL="12.2.3"
 
 npm_ok() {
   [[ $(npm --version 2>/dev/null) =~ ^([0-9]+) ]] || return 1

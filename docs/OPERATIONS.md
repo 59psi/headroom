@@ -332,13 +332,17 @@ protecting: on an untouched collection, a daily tarball re-reads every photo,
 wears the card, and evicts a real historical snapshot from a fixed-size window
 to store a restatement of the newest one. Change is judged from the
 collection's **rows** — every table except the app's own bookkeeping (audit
-log, sessions, job queues) and what is rewritten on unchanged rows (when a
-price was last *checked*, the listing count its label quotes, `updated_at`)
-— plus the size and mtime of every
+log, sessions, job queues), what is rewritten on unchanged rows (when a price
+was last *checked*, the listing count its label quotes, `updated_at`) and the
+**scraped market prices** (the melin Recap median and the eBay comps) — plus
+the size and mtime of every
 file under uploads and (when `HEADROOM_BACKUP_INCLUDE_CA` is on) Caddy's CA
 files, so a regenerated authority triggers a backup too. So a nightly
-re-pricing sweep that moved no price, a restart, a login or the daily prune is
-not a change; a price that did move is. (If the database cannot be read, the
+re-pricing sweep, a restart, a login or the daily prune is not a change — even
+when the sweep moved a median, since market prices drift night to night on
+their own and the next sweep re-reads them after a restore. A resale price
+**you typed in** is yours, not the market's, and still counts: entering,
+changing or clearing it writes a backup. (If the database cannot be read, the
 gate falls back to the database file's size and mtime and logs that it did —
 an extra backup is the safe failure.) The marker recording the last backed-up
 state is a file in `backups/`, never a row in the database — the database is

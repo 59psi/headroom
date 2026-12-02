@@ -17,13 +17,13 @@
 # Stage 1 — Frontend bundle
 # ============================================================ #
 # Declared first so Dependabot sees it (see the note where it is COPYed in).
-FROM ghcr.io/astral-sh/uv:0.13.0 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.10 AS uv
 
 FROM node:26-trixie-slim AS frontend
 # node:26 bundles npm 11.x, which prints a "New major version available" notice
 # on every build. Pin the npm we actually want rather than living with the
 # nag — same convention as the uv pin below. Bump this alongside the base image.
-ARG NPM_VERSION=12.2.0
+ARG NPM_VERSION=12.2.3
 RUN npm install -g "npm@${NPM_VERSION}"
 # npm 12 logs a "notice" line for every script it runs. Warnings and errors
 # still print — this only drops the informational chatter, so a real problem
@@ -83,6 +83,14 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean \
     && apt-get update && apt-get install -y --no-install-recommends \
         libgl1 libglib2.0-0 libheif1 tini rsync openssh-client
+# onnxruntime's Linux build carries Microsoft's 1DS telemetry (in 1.30, shipped
+# here from 2.79.1, and 1.32), on by default and uploading over HTTPS wherever
+# a CA bundle exists — every rembg
+# session, here at build time (the model bake below) and at runtime alike.
+# Headroom talks only to the services its owner configured, so it is off in
+# this shared stage, which both of those inherit. `background_removal` sets the
+# same default for a bare-metal install.
+ENV ORT_DISABLE_TELEMETRY=1
 
 FROM base AS python-base
 # `UV_PYTHON_DOWNLOADS=never`: the venv is built on THIS image's Python, the

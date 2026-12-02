@@ -38,6 +38,7 @@ from __future__ import annotations
 import asyncio
 import importlib
 import logging
+import os
 from pathlib import Path
 
 from PIL import Image
@@ -46,6 +47,16 @@ from headroom.config import env_int, env_str
 from headroom.services import locks
 
 logger = logging.getLogger(__name__)
+
+# onnxruntime's Linux build carries Microsoft's telemetry, on by default (in
+# 1.30, which Headroom shipped from 2.79.1, and 1.32): every rembg session
+# reports to Microsoft. Headroom talks only
+# to services its owner configured. The image sets this too (Dockerfile, `base`
+# stage); this is the bare-metal copy, set at import so it precedes both rembg
+# imports below (`_import_rembg`, `_get_session`) — onnxruntime reads it when
+# its first session's environment is created. `setdefault`, so an operator who
+# exports it otherwise is left alone.
+os.environ.setdefault("ORT_DISABLE_TELEMETRY", "1")
 
 # Read at import: the model is baked into the image at build time (the
 # REMBG_MODEL build arg), so it cannot usefully change under a running process.

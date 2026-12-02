@@ -97,20 +97,106 @@ async def test_a_sweep_whose_listing_count_moved_but_not_its_price_is_not_a_chan
     assert collection_fingerprint.digest(_path(engine)) == before
 
 
-async def test_a_sweep_that_moved_a_price_is_a_change(file_engine, monkeypatch):
+def _market(monkeypatch, median: dict) -> None:
+    """Point the REAL resale writer at a marketplace answering `median["now"]`."""
+    from headroom.services import melin_recap
+
+    async def stats(*_a, **_kw):
+        return {
+            "median": median["now"], "count": 8, "sample": "model",
+            "size_matched": False, "condition_matched": False,
+        }
+
+    monkeypatch.setattr(melin_recap, "fetch_resale_stats", stats)
+    monkeypatch.setenv("HEADROOM_REPRICING_DELAY_SECONDS", "0")
+
+
+async def test_a_sweep_that_moved_a_price_is_not_a_change(file_engine, monkeypatch):
+    """A scraped median drifts with the marketplace, night to night, with no
+    one touching the shelf. While it counted, the nightly sweep reopened the
+    gate almost every night and KEEP=5 spanned five days of drift instead of
+    five edits — and the next sweep re-reads it after a restore anyway."""
     engine, factory = file_engine
     await _seed_hat(factory)
+    median = {"now": 80.0}
+    _market(monkeypatch, median)
+    await repricing.reprice_once(factory)
     before = collection_fingerprint.digest(_path(engine))
 
-    async def moved(hat):
-        hat.resale_price = 95.0
-        return hat_analysis_pipeline.RESALE_PRICED
-
-    monkeypatch.setattr(hat_analysis_pipeline, "refresh_melin_resale", moved)
-    monkeypatch.setenv("HEADROOM_REPRICING_DELAY_SECONDS", "0")
+    median["now"] = 95.0
     await repricing.reprice_once(factory)
 
-    assert collection_fingerprint.digest(_path(engine)) != before
+    async with factory() as db:
+        priced = (await db.execute(text("SELECT resale_price FROM hats"))).scalar_one()
+    assert priced == 95.0, "the premise: the sweep really did move the stored price"
+    assert collection_fingerprint.digest(_path(engine)) == before
+
+
+async def test_moved_ebay_comps_are_not_a_change(file_engine):
+    """The eBay comps are scraped the same way and drift the same way."""
+    engine, factory = file_engine
+    hat_id = await _seed_hat(factory)
+    async with factory() as db:
+        hat = await db.get(Hat, hat_id)
+        hat.ebay_avg_price, hat.ebay_median_price, hat.ebay_listing_count = 70.0, 68.0, 12
+        await db.commit()
+    before = collection_fingerprint.digest(_path(engine))
+
+    async with factory() as db:
+        hat = await db.get(Hat, hat_id)
+        hat.ebay_avg_price, hat.ebay_median_price, hat.ebay_listing_count = 74.5, 71.0, 15
+        await db.commit()
+
+    assert collection_fingerprint.digest(_path(engine)) == before
+
+
+async def test_a_price_the_owner_types_is_a_change(file_engine):
+    """It shares `resale_price` with the scraped median, but it is the owner's
+    own number and nothing re-derives it, so entering it, changing it and
+    clearing it each write a backup. Through the real edit path, which is what
+    marks a price `manual`."""
+    from headroom.schemas.hat import HatUpdate
+    from headroom.services import hat_service
+
+    engine, factory = file_engine
+    hat_id = await _seed_hat(factory)
+    last = collection_fingerprint.digest(_path(engine))
+
+    # Each edit against the state just before it — what the last backup holds.
+    # (Clearing lands back on the seed's digest, rightly: no owner price again.)
+    for price in (120.0, 135.0, None):
+        async with factory() as db:
+            await hat_service.update_hat(db, hat_id, HatUpdate(resale_price=price))
+        digest = collection_fingerprint.digest(_path(engine))
+        assert digest != last, f"setting the owner's price to {price} was not a change"
+        last = digest
+
+
+async def test_a_sweep_beside_an_owner_price_is_still_not_a_change(file_engine, monkeypatch):
+    """The owner's price is read through its scope, so a sweep that prices the
+    OTHER hats on the shelf leaves the digest alone."""
+    from headroom.schemas.hat import HatUpdate
+    from headroom.services import hat_service
+
+    engine, factory = file_engine
+    mine = await _seed_hat(factory)
+    await _seed_hat(factory)
+    async with factory() as db:
+        await hat_service.update_hat(db, mine, HatUpdate(resale_price=150.0))
+    median = {"now": 80.0}
+    _market(monkeypatch, median)
+    await repricing.reprice_once(factory)
+    before = collection_fingerprint.digest(_path(engine))
+
+    median["now"] = 99.0
+    await repricing.reprice_once(factory)
+
+    async with factory() as db:
+        prices = sorted(
+            (await db.execute(text("SELECT resale_price FROM hats"))).scalars().all()
+        )
+    assert prices == [99.0, 150.0], "the premise: one swept, one left as typed"
+    assert collection_fingerprint.digest(_path(engine)) == before
 
 
 async def test_bookkeeping_and_a_checkpoint_are_not_changes(file_engine):
