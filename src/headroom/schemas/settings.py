@@ -130,6 +130,9 @@ class TlsStatusRead(BaseModel):
     #: every root identically, so two installs yield two different roots with
     #: the same name — and only a fingerprint tells them apart.
     ca_sha256: str | None = None
+    #: That root's common name — the label iOS gives the switch under
+    #: Certificate Trust Settings, which the Trust card tells you to turn on.
+    ca_name: str | None = None
     #: Whether the chain actually SERVED leads up to that root. `ca_sha256` is
     #: read from the exported file — what this install hands out — and after
     #: an authority is restored Caddy can go on serving a cached leaf from a

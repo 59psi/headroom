@@ -42,6 +42,7 @@ from urllib.parse import urlparse
 from cryptography import x509
 from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
 from cryptography.hazmat.primitives import hashes
+from cryptography.x509.oid import NameOID
 
 # Both modules, read as attributes at call time: `config.settings.origin` and
 # `ca_cert.CA_ROOT_PATH`. The path used to be imported inside `ca_fingerprint`
@@ -96,6 +97,11 @@ class TlsStatus:
     #: Read from the exported root, so on its own it is what this install
     #: hands out — see `chain_matches_ca` for whether it is what is served.
     ca_sha256: str | None = None
+    #: That root's common name, e.g. `Caddy Local Authority - 2026 ECC Root` —
+    #: the label iOS puts on its switch under Settings → General → About →
+    #: Certificate Trust Settings. The Trust card names the exact switch to
+    #: turn on, and the year in it is whenever THIS install minted its root.
+    ca_name: str | None = None
     #: Does the chain Caddy actually SERVES lead up to that root? True when
     #: every link verifies, signature by signature; False when it leads
     #: somewhere else — a leaf from an authority this install no longer hands
@@ -226,6 +232,11 @@ def _fingerprint(cert: x509.Certificate) -> str:
     return ":".join(f"{b:02X}" for b in cert.fingerprint(hashes.SHA256()))
 
 
+def _common_name(cert: x509.Certificate) -> str | None:
+    names = cert.subject.get_attributes_for_oid(NameOID.COMMON_NAME)
+    return str(names[0].value) if names else None
+
+
 def ca_fingerprint() -> str | None:
     """SHA-256 of the root this install hands out, colon-separated, or None.
 
@@ -285,9 +296,10 @@ def check_certificate(timeout: float = DEFAULT_TIMEOUT) -> TlsStatus:
     """Inspect the served certificate. Never raises."""
     root = _exported_root()
     ca_sha256 = _fingerprint(root) if root is not None else None
+    ca_name = _common_name(root) if root is not None else None
     target = front_door()
     if target is None:
-        return TlsStatus(applicable=False, ca_sha256=ca_sha256)
+        return TlsStatus(applicable=False, ca_sha256=ca_sha256, ca_name=ca_name)
     host, port = target
     try:
         chain_der, complete = _fetch_peer_chain(
@@ -298,7 +310,7 @@ def check_certificate(timeout: float = DEFAULT_TIMEOUT) -> TlsStatus:
         logger.warning("Could not read the TLS certificate for %s:%s: %s", host, port, exc)
         return TlsStatus(
             applicable=True, host=host, port=port,
-            ca_sha256=ca_sha256, error=str(exc),
+            ca_sha256=ca_sha256, ca_name=ca_name, error=str(exc),
         )
 
     cert = served[0]
@@ -317,5 +329,6 @@ def check_certificate(timeout: float = DEFAULT_TIMEOUT) -> TlsStatus:
         needs_attention=remaining < RENEWAL_GRACE_DAYS,
         hostname_ok=_covers(cert, host),
         ca_sha256=ca_sha256,
+        ca_name=ca_name,
         chain_matches_ca=chain_matches_root(served, root, complete=complete),
     )

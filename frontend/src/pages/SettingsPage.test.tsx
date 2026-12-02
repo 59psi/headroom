@@ -64,7 +64,7 @@ function explicit() {
     not_before: '2026-08-23T22:44:33Z', not_after: '2026-08-24T10:44:33Z',
     days_remaining: 0.5, expired: false, needs_attention: false,
     hostname_ok: true, ca_sha256: 'CB:08:88:5B:FD:B7:F7:DD', chain_matches_ca: true, error: null,
-    ca_changed: false, ca_expected_sha256: 'CB:08:88:5B:FD:B7:F7:DD',
+    ca_name: 'Caddy Local Authority - 2026 ECC Root', ca_changed: false, ca_expected_sha256: 'CB:08:88:5B:FD:B7:F7:DD',
     issuer_not_after: '2034-11-12T00:00:00Z', clamped_by_issuer: false,
   })),
   getRecentErrors: vi.fn(async () => []),

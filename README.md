@@ -359,12 +359,15 @@ Each serves the **root** certificate with the right content type, so iOS
 offers to install it directly. It's also linked from **Settings → Device
 → Trust this device**, which only appears when a local CA exists.
 
-> **`headroom.local` spins forever, or shows a certificate error, while the IP
-> address works?** That device doesn't trust the root yet. A "visit anyway"
-> you once accepted is tied to one exact certificate and stops matching when
-> Caddy reissues it, so the name breaks while the IP's own exception keeps
-> working. Install the root (this step, then step 3) and it trusts every
-> certificate Caddy issues from now on.
+> **`headroom.local` spins forever or stays blank, or shows a certificate
+> error, while the IP address works?** That device doesn't trust the root yet —
+> even if the profile is installed. On iPhone and iPad an installed profile is
+> NOT a trusted root: the **Certificate Trust Settings** switch in step 3 has
+> to be on too, and until it is, Safari just spins on the name. The IP working
+> proves nothing: a "Visit Website Anyway" you once tapped is an exception for
+> that one address's certificate only, and never covers `headroom.local`.
+> Install the root (this step), switch it on (step 3), then open the page in a
+> new tab — a tab already stuck on it does not retry.
 
 > Upgrading from an overlay older than 2.45? Recreate the stack
 > (`up -d` again) before using that URL. It is served from a certificate the
@@ -391,10 +394,23 @@ docker compose -f docker-compose.yml -f docker-compose.https-lan.yml \
 **3. Trust it on each device** (passkeys require a *trusted* certificate,
 not just any TLS):
 
-- **iPhone / iPad**: AirDrop or email `headroom-ca.crt` to the device, tap
-  it, then **Settings → Profile Downloaded → Install**. Finally — easy to
-  miss — enable it under **Settings → General → About → Certificate Trust
-  Settings**.
+- **iPhone / iPad** — four steps, and the third is the one that gets missed:
+  1. Open the certificate on the device: the link in step 2 (tap **Allow**),
+     **Settings → Device → Trust this device → Install the certificate**, or
+     AirDrop/email `headroom-ca.crt` and tap it.
+  2. Open **Settings**, tap **Profile Downloaded** at the top, then
+     **Install** (passcode, **Install** again).
+  3. **Settings → General → About → Certificate Trust Settings**: under
+     *Enable full trust for root certificates*, switch on **Caddy Local
+     Authority - 2026 ECC Root** (the year is when your install made its
+     root; the Trust this device card shows the exact name). Installing the
+     profile does not do this — without the switch the phone still refuses
+     every `headroom.local` connection.
+  4. Close any Safari tab stuck on `headroom.local` and open it in a new one.
+
+  To check it is the right root: **Settings → General → VPN & Device
+  Management** → the profile → **More Details**; the SHA-256 fingerprint must
+  match the one at the foot of the Trust this device card.
 - **Mac**: one command does the whole thing, import and trust together —
   `sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain headroom-ca.crt`.
   Double-clicking works too, but it lands in whichever keychain Keychain
@@ -448,8 +464,14 @@ uvicorn directly, bypassing Caddy. Plain HTTP, so no padlock and no passkeys.
 - *Name doesn't resolve* — Linux clients need `avahi-daemon` + `libnss-mdns`;
   everything else resolves `.local` natively. Check the LAN discovery (mDNS) card
   (or `docker compose logs | grep -i mdns`) to confirm the app is advertising.
-- *Still a certificate warning* — on iOS the profile install alone isn't
-  enough; the Certificate Trust Settings toggle in step 3 must be on.
+- *Profile installed, `headroom.local` still blank or spinning (iPhone)* —
+  the profile install alone isn't trust; the Certificate Trust Settings switch
+  in step 3 must be on, then open the page in a new tab. If the IP loads, that
+  is a one-certificate "Visit Website Anyway" exception, not trust in the
+  root. Seen from the Pi, every handshake for the name ends with the phone's
+  own alert — `docker logs headroom-caddy` at DEBUG shows
+  `remote error: tls: unknown certificate` (how to turn DEBUG on:
+  [OPERATIONS.md](docs/OPERATIONS.md)).
 - *The certificate "installs" but nothing changes* — you almost certainly
   installed `intermediate.crt`. Only `root.crt` is a trust anchor; see the
   note in step 2. A browser's "export certificate" button hands you the leaf

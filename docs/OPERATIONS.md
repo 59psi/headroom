@@ -1130,3 +1130,33 @@ Every external call is best-effort — **no outage ever blocks an upload**:
 | Melin price stopped appearing | Treet may have rotated the public client id — grab the new one from their site bundle and set `HEADROOM_MELIN_CLIENT_ID` |
 | Bulk import queued but idle | Check `HEADROOM_IMPORT_WORKER_ENABLED`; queued items re-enqueue automatically on restart |
 | Tests polluted `uploads/` with tiny images | Fixed in v0.7.0 (isolated test uploads); stray sub-10 KB files are safe to delete |
+| iPhone: profile installed, `https://headroom.local` blank or spinning, the IP loads | The root is installed but not trusted: Settings → General → About → Certificate Trust Settings → switch it on, then a new tab. The IP rides a one-certificate "Visit Website Anyway" exception. Steps: README *LAN HTTPS*, or Settings → Device → Trust this device; diagnosis below |
+
+### One device cannot open `headroom.local`
+
+The server answering from another machine proves nothing about that device —
+find out what happens on its path. Under the LAN-HTTPS overlay, from the Pi:
+
+```bash
+# 1. Log TLS handshakes (Caddy records failures only at DEBUG)
+curl -X POST -H 'Content-Type: application/json' \
+  -d '{"logs":{"default":{"level":"DEBUG"}}}' localhost:2019/config/logging
+
+# 2. Load https://headroom.local on the device, then:
+docker logs --since 5m headroom-caddy 2>&1 | grep -E 'handshake error|remote_ip'
+
+# 3. Back to normal logging
+curl -X DELETE localhost:2019/config/logging
+```
+
+- `remote error: tls: unknown certificate` from the device's address — it
+  reached the Pi, got the certificate and **refused it itself**: it does not
+  trust the root. On iPhone/iPad that is almost always the Certificate Trust
+  Settings switch being off with the profile installed (README step 3). Check
+  the profile's fingerprint against Settings → Device → Trust this device.
+- No line from the device at all — it never connected: the name did not
+  resolve (Settings → Device → LAN discovery (mDNS)) or the device is not on
+  the LAN. A tab left spinning from an earlier failure does not retry either;
+  open a new one.
+- A clean handshake, then app requests from that address in
+  `docker logs headroom` — it works; anything still wrong is in the app.

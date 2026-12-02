@@ -6,6 +6,26 @@ All notable changes are documented here. This project follows
 
 ## [Unreleased]
 
+## [2.86.2] — 2026-12-02
+
+Clearer iPhone setup for `https://headroom.local`. No schema change, nothing
+to do on upgrade.
+
+### Changed
+
+- **Settings → Device → Trust this device now walks an iPhone through all of
+  it.** Installing the certificate's profile does not make an iPhone trust it;
+  a separate switch under Settings → General → About → Certificate Trust
+  Settings does, and until it is on Safari just spins on a blank page for
+  `headroom.local` while the IP address loads. The card now names that
+  switch by the exact label your phone shows (taken from this server's own
+  certificate), adds the step of reopening the page in a new tab, and its
+  troubleshooting covers this case — including why the IP loading is not a
+  sign the phone trusts the certificate, and how to check the fingerprint.
+- The README's LAN HTTPS steps and troubleshooting say the same, and
+  `docs/OPERATIONS.md` gains a recipe for finding out, from the Pi, why one
+  device cannot open `headroom.local`.
+
 ## [2.86.1] — 2026-12-01
 
 Upgrades keep Caddy current. No schema change, nothing to do on upgrade.
