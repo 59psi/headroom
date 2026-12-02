@@ -6,6 +6,19 @@ All notable changes are documented here. This project follows
 
 ## [Unreleased]
 
+## [2.86.1] — 2026-12-01
+
+Upgrades keep Caddy current. No schema change, nothing to do on upgrade.
+
+### Fixed
+
+- **`./scripts/upgrade.sh` now updates Caddy and the other sidecar images.**
+  It rebuilt Headroom but never pulled the images compose does not build —
+  Caddy, autoheal, the backup sidecars — so each stayed on the version from the
+  day the host first started it (Caddy was two releases behind). The upgrade
+  now pulls them alongside the code; if the registry cannot be reached it says
+  so and carries on with the images already there. `--no-pull` skips both.
+
 ## [2.86.0] — 2026-12-01
 
 Backups keep real history again, and every dependency is current. No schema

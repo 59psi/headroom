@@ -740,7 +740,7 @@ wheels = [
 
 [[package]]
 name = "headroom"
-version = "2.86.0"
+version = "2.86.1"
 source = { editable = "." }
 dependencies = [
     { name = "aiosqlite" },

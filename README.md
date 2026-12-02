@@ -556,8 +556,9 @@ Every route shows what the file holds and asks before replacing anything.
 
 `upgrade.sh` does the whole checklist: it remembers your compose overlays in
 `.env` (so neither it nor a bare `docker compose` ever drops them), sets the
-time zone, pulls, rebuilds, waits until the app reports healthy, and restarts
-Caddy if its config changed. Details in
+time zone, pulls the code and the current Caddy and other sidecar images,
+rebuilds, waits until the app reports healthy, and restarts Caddy if its config
+changed. Details in
 [OPERATIONS.md §5](docs/OPERATIONS.md#5-upgrades).
 
 Upgrading by hand, use the SAME `-f` flags you deploy with. On any overlay
