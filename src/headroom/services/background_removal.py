@@ -48,8 +48,9 @@ from headroom.services import locks
 
 logger = logging.getLogger(__name__)
 
-# onnxruntime 1.32 ships Microsoft's telemetry in its Linux build, on by
-# default: every rembg session would report to Microsoft. Headroom talks only
+# onnxruntime's Linux build carries Microsoft's telemetry, on by default (in
+# 1.30, which Headroom shipped from 2.79.1, and 1.32): every rembg session
+# reports to Microsoft. Headroom talks only
 # to services its owner configured. The image sets this too (Dockerfile, `base`
 # stage); this is the bare-metal copy, set at import so it precedes both rembg
 # imports below (`_import_rembg`, `_get_session`) — onnxruntime reads it when

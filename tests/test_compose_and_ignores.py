@@ -141,7 +141,7 @@ async def test_numba_caches_on_the_tmpfs_and_nowhere_that_persists():
 
 
 async def test_onnxruntime_telemetry_is_off_at_build_and_at_runtime():
-    """onnxruntime 1.32 reports to Microsoft from every session unless told
+    """onnxruntime (1.30 on, at least) reports to Microsoft from every session unless told
     not to, and the image opens a session twice: baking the model at build
     time and cutting photos at runtime. Set in the stage both inherit, before
     either can run; `background_removal` carries the bare-metal copy."""

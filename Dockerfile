@@ -83,8 +83,9 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean \
     && apt-get update && apt-get install -y --no-install-recommends \
         libgl1 libglib2.0-0 libheif1 tini rsync openssh-client
-# onnxruntime 1.32 ships Microsoft's 1DS telemetry in its Linux build, on by
-# default and uploading over HTTPS wherever a CA bundle exists — every rembg
+# onnxruntime's Linux build carries Microsoft's 1DS telemetry (in 1.30, shipped
+# here from 2.79.1, and 1.32), on by default and uploading over HTTPS wherever
+# a CA bundle exists — every rembg
 # session, here at build time (the model bake below) and at runtime alike.
 # Headroom talks only to the services its owner configured, so it is off in
 # this shared stage, which both of those inherit. `background_removal` sets the

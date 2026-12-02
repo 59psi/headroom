@@ -34,11 +34,12 @@ writes once, because what the backup gate measures changed.
   oxlint 1.95. Toolchain: uv 0.13.10, npm 12.2.3, setup-uv 10.4.0. Python
   stays 3.14: onnxruntime and scikit-image (both needed for background
   removal) publish no Python 3.15 builds yet.
-- **onnxruntime's telemetry is switched off.** onnxruntime 1.32, which runs
-  background removal, added usage telemetry to Microsoft to its Linux build,
-  on by default. Headroom turns it off (`ORT_DISABLE_TELEMETRY=1`) in the
-  image, both when the image is built and when it runs, and on bare-metal
-  installs, so the app still talks only to the services you configured.
+- **onnxruntime's telemetry is switched off.** onnxruntime, which runs
+  background removal, sends usage telemetry to Microsoft from its Linux build
+  by default — the version Headroom has shipped since 2.79.1 included. Headroom
+  now turns it off (`ORT_DISABLE_TELEMETRY=1`) in the image, both when the
+  image is built and when it runs, and on bare-metal installs, so the app talks
+  only to the services you configured.
 
 ## [2.85.4] — 2026-10-19
 
