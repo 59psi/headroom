@@ -613,6 +613,10 @@ export interface TlsStatusRead {
    *  chain that verifies fine at the server. Only the fingerprint separates
    *  them. */
   ca_sha256: string | null;
+  /** That root's common name (`Caddy Local Authority - 2026 ECC Root`) — the
+   *  label iOS gives its switch under Certificate Trust Settings, so the
+   *  Trust card can name the exact switch to turn on. */
+  ca_name: string | null;
   /** Whether the chain the front door actually SERVES leads up to
    *  `ca_sha256` (the exported root). False after a CA restore while Caddy
    *  still holds a leaf from the interim authority — every device refuses it.

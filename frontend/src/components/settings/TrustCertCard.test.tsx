@@ -32,6 +32,7 @@ function tls(over: Partial<TlsStatusRead> = {}): TlsStatusRead {
     not_before: '2026-08-23T22:44:33Z', not_after: '2026-08-24T10:44:33Z',
     days_remaining: 0.5, expired: false, needs_attention: false,
     hostname_ok: true, ca_sha256: 'CB:08:88:5B:FD:B7:F7:DD', chain_matches_ca: true,
+    ca_name: 'Caddy Local Authority - 2026 ECC Root',
     error: null, ca_changed: false, ca_expected_sha256: 'CB:08:88:5B:FD:B7:F7:DD',
     issuer_not_after: '2034-11-12T00:00:00Z', clamped_by_issuer: false, ...over,
   };
@@ -125,6 +126,44 @@ describe('TrustCertCard', () => {
     expect(screen.queryByText(/has expired/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/expires in/i)).not.toBeInTheDocument();
     expect(screen.getByText('Valid')).toBeInTheDocument();
+  });
+
+  it('names the exact iOS switch to turn on, by the root this server hands out', async () => {
+    // The owner's phone had the profile installed and still refused every
+    // handshake for headroom.local: on iOS an installed profile is not a
+    // trusted root. "Turn it on" was not enough to find it — the switch sits
+    // under a heading, labelled with the root's own name, on another screen.
+    tlsApi.caCertificateAvailable.mockResolvedValue(true);
+
+    renderWithProviders(<TrustCertCard />);
+
+    expect(await screen.findByText(/Enable full trust for root certificates/)).toBeInTheDocument();
+    expect(await screen.findByText('Caddy Local Authority - 2026 ECC Root')).toBeInTheDocument();
+    expect(screen.getByText(/Installing the profile does not do this for you/)).toBeInTheDocument();
+    // Safari did not retry from the stuck tab once trust was on.
+    expect(screen.getByText(/Close any tab stuck on/)).toBeInTheDocument();
+  });
+
+  it('still says which switch when the root name is unknown', async () => {
+    tlsApi.caCertificateAvailable.mockResolvedValue(true);
+    tlsApi.getTlsStatus.mockResolvedValue(tls({ ca_name: null }));
+
+    renderWithProviders(<TrustCertCard />);
+
+    expect(await screen.findByText('the Caddy Local Authority root')).toBeInTheDocument();
+  });
+
+  it('explains the iPhone case where the IP loads and the name does not', async () => {
+    // The symptom as the owner saw it: profile installed, headroom.local a
+    // blank spinning page, the IP instant — read as "it trusts the cert".
+    // The IP rode a one-certificate "Visit Website Anyway" exception.
+    tlsApi.caCertificateAvailable.mockResolvedValue(true);
+
+    renderWithProviders(<TrustCertCard />);
+
+    expect(await screen.findByText(/stays blank or spins while the IP address loads/)).toBeInTheDocument();
+    expect(screen.getByText(/Visit Website Anyway/)).toBeInTheDocument();
+    expect(screen.getByText(/More Details/)).toBeInTheDocument();
   });
 
   it('gives the Mac command that avoids the iCloud-keychain trap', async () => {

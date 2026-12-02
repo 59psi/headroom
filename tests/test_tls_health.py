@@ -482,6 +482,9 @@ async def test_the_ca_fingerprint_is_published(client, monkeypatch, tmp_path):
 
     body = (await client.get("/api/settings/tls")).json()
     assert body["ca_sha256"] == fingerprint
+    # The label iOS puts on the Certificate Trust Settings switch — the Trust
+    # card names the exact switch to turn on, and it is the root's own name.
+    assert body["ca_name"] == "localhost"
 
 
 async def test_two_different_roots_have_different_fingerprints(monkeypatch, tmp_path):

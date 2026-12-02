@@ -223,12 +223,30 @@ export function TrustCertCard() {
       <div className="hr-cert-steps">
         <div className="hr-cert-step">
           <span className="hr-eyebrow">iPhone / iPad</span>
+          {/* Four steps, and the third is the one that failed in practice: the
+              owner's phone had the profile installed — and said so, rightly —
+              while Safari sat on a blank page for headroom.local and every
+              handshake ended in the phone's own "unknown certificate". An
+              installed profile is not a trusted root on iOS; the switch is a
+              separate screen, so this names the screen, the heading and the
+              exact label it sits under. Step 4 because Safari did not retry
+              from the stuck tab once trust was on. */}
           <ol className="hr-cert-step-list">
-            <li>Tap the button above.</li>
-            <li><em>Settings → Profile Downloaded → Install</em>.</li>
+            <li>Tap the button above, then <em>Allow</em>.</li>
             <li>
-              Then — the step everyone misses — turn it on under{' '}
-              <em>Settings → General → About → Certificate Trust Settings</em>.
+              Open <em>Settings</em> and tap <em>Profile Downloaded</em> at the
+              top, then <em>Install</em>.
+            </li>
+            <li>
+              Go to <em>Settings → General → About → Certificate Trust
+              Settings</em> and, under <em>Enable full trust for root
+              certificates</em>, switch on{' '}
+              <strong>{tls?.ca_name ?? 'the Caddy Local Authority root'}</strong>.
+              Installing the profile does not do this for you.
+            </li>
+            <li>
+              Close any tab stuck on <code>{tls?.host ?? 'headroom.local'}</code>{' '}
+              and open it in a new one.
             </li>
           </ol>
         </div>
@@ -317,6 +335,23 @@ function TrustHelp() {
         <code>headroom.local</code> uses a certificate this server issued
         itself. Until a device trusts it, Face ID and passkeys won&rsquo;t be
         offered at all — browsers only allow them on a trusted connection.
+      </p>
+      <p>
+        <strong>iPhone: the profile is installed, but <code>headroom.local</code>{' '}
+        stays blank or spins while the IP address loads?</strong> The phone has
+        the certificate but is not trusting it yet: the switch under{' '}
+        <em>Settings → General → About → Certificate Trust Settings</em> is
+        still off (step 3). The IP loading tells you nothing about that — a
+        &ldquo;Visit Website Anyway&rdquo; you once tapped is an exception for
+        that one address&rsquo;s certificate only, and never covers{' '}
+        <code>headroom.local</code>. Turn the switch on, then open the page in a
+        new tab.
+      </p>
+      <p>
+        <strong>Is it the right certificate?</strong> In <em>Settings → General
+        → VPN &amp; Device Management</em>, open the profile, then{' '}
+        <em>More Details</em>: its SHA-256 fingerprint must match the one at the
+        foot of this card.
       </p>
       <p>
         <strong>Still refused after installing?</strong> You may be trusting an{' '}
