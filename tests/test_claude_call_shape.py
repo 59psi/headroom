@@ -98,7 +98,12 @@ async def test_the_request_we_send_is_the_one_the_prompt_engineering_assumes(mon
     assert len(seen) == 1
     req = seen[0]
     assert req.url.path == "/v1/messages"
-    assert req.headers["x-api-key"] == "sk-ant-test"
+    # SDK 2.0 (API version 2026-10-21) sends the key as a bearer token; 1.x
+    # sent `x-api-key`. The API accepts either, but exactly one credential
+    # must go out — the stored key, not a stray env token beside it.
+    assert req.headers["authorization"] == "Bearer sk-ant-test"
+    assert "x-api-key" not in req.headers
+    assert req.headers["anthropic-version"] == "2026-10-21"
     body = json.loads(req.content)
 
     assert body["model"] == "claude-sonnet-5"

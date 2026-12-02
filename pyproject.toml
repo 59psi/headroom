@@ -15,7 +15,12 @@ dependencies = [
     "python-multipart",
     "Pillow",
     "pillow-heif",
-    "anthropic>=1.12.0",
+    # 2.0 moved the SDK to API version 2026-10-21: `temperature`/`top_p`/
+    # `top_k` are refused, the key travels as `Authorization: Bearer`, and a
+    # client holds exactly one credential. `claude_analysis` sends none of the
+    # removed parameters, and `tests/test_claude_call_shape.py` runs the real
+    # SDK against canned responses, so a wire change shows up there first.
+    "anthropic>=2.0",
     # Declared, not inherited. `ebay_service`, `google_vision` and
     # `melin_recap` all `import httpx` directly, but it was only ever present
     # as a transitive of `anthropic` — so the day anthropic stops depending on
@@ -40,13 +45,13 @@ dependencies = [
     # the `model_` namespace, which is what lets the schemas carry fields like
     # `model_name` with no `protected_namespaces=()` opt-out
     # (`tests/test_route_layer.py::test_no_schema_trips_pydantics_protected_namespace`).
-    "pydantic>=2.10",
+    "pydantic>=2.14.4",
     "rembg[cpu]>=2.0.85",
     "onnxruntime",
     "argon2-cffi>=25.1.0",
     "webauthn>=3.0.1",
     "qrcode>=8.2",
-    "zeroconf>=0.151.5",
+    "zeroconf>=0.154.0",
 ]
 
 [dependency-groups]
