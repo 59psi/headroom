@@ -6,6 +6,40 @@ All notable changes are documented here. This project follows
 
 ## [Unreleased]
 
+## [2.86.0] — 2026-12-01
+
+Backups keep real history again, and every dependency is current. No schema
+change, nothing to do on upgrade. The first scheduled backup after upgrading
+writes once, because what the backup gate measures changed.
+
+### Changed
+
+- **Market-price drift no longer writes a backup.** The scheduled backup is
+  written only when the collection changed, and a melin Recap median or an
+  eBay comp that moved counted as a change — so the nightly re-pricing sweep,
+  which re-reads them from live marketplaces, wrote a backup almost every
+  night, and the five backups kept (`HEADROOM_BACKUP_KEEP`) covered five days
+  of price drift instead of your last five real edits. Scraped prices are left
+  out of that check now (the next sweep re-reads them after a restore). A
+  resale price **you typed in** still counts: entering, changing or clearing
+  it writes a backup. Settings → Upkeep → Backups and "Back up now" work as
+  before.
+- **Dependencies.** Fixes the published security advisories open against
+  Pillow, pyasn1, certifi, opentelemetry-api, undici and react-router.
+  Backend: anthropic 2.14 (Claude API version 2026-10-21), Pillow 13.0 and
+  pillow-heif 1.9, cryptography 51, FastAPI 0.165, Starlette 1.10,
+  SQLAlchemy 2.1.9, numba 0.68.1, onnxruntime 1.32, uvicorn 0.54, ruff 0.17,
+  and everything else in the lock to current. Frontend: jsdom 31,
+  @testing-library/jest-dom 8, react-router 8.5.3, vite 8.3.8, vitest 5.1.1,
+  oxlint 1.95. Toolchain: uv 0.13.10, npm 12.2.3, setup-uv 10.4.0. Python
+  stays 3.14: onnxruntime and scikit-image (both needed for background
+  removal) publish no Python 3.15 builds yet.
+- **onnxruntime's telemetry is switched off.** onnxruntime 1.32, which runs
+  background removal, added usage telemetry to Microsoft to its Linux build,
+  on by default. Headroom turns it off (`ORT_DISABLE_TELEMETRY=1`) in the
+  image, both when the image is built and when it runs, and on bare-metal
+  installs, so the app still talks only to the services you configured.
+
 ## [2.85.4] — 2026-10-19
 
 `headroom.local` survives a reboot. No schema change, nothing to do on
