@@ -9,8 +9,8 @@ All notable changes are documented here. This project follows
 ## [2.86.3] — 2026-12-05
 
 Purchase history: a better email prompt, and the matcher stops linking new
-receipts to hats you already had. Dependencies current. No schema change,
-nothing to do on upgrade.
+receipts to hats you already had. The Claude model list is current, and so
+are the dependencies. No schema change, nothing to do on upgrade.
 
 ### Fixed
 
@@ -43,6 +43,14 @@ nothing to do on upgrade.
   shipping-protection fees and cancelled or refunded items, and gives each
   line its own printed price, so re-importing a discounted order doesn't add
   it again.
+
+- **Claude models** (Settings → Analysis → Claude model): **Claude Fable 5.2**
+  replaces Fable 5.1 as the most capable choice, at a lower price per token.
+  **Claude Haiku 5.5** replaces Haiku 4.5 as the cheapest, at a tenth of its
+  price per token. Unlike Haiku 4.5 it can cache the analysis prompt, so it
+  is the cheapest per hat as well. Fable 5.1 and Haiku 4.5 move to the
+  previous generation, and Claude Sonnet 4.5, which Anthropic retired on
+  November 30, is marked retired. Sonnet 5.5 stays the default.
 
 ### Dependencies
 

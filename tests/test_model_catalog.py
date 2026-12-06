@@ -88,20 +88,39 @@ async def test_every_superseded_model_points_at_a_current_one():
 async def test_the_current_lineup_is_the_verified_one():
     current = {m.id: m for m in CATALOG if m.status == "current"}
     assert set(current) == {
-        "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-1", "claude-haiku-4-5",
+        "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-2", "claude-haiku-5-5",
     }
-    # These three answer a forced tool choice with a 400; Haiku accepts it.
-    assert {mid for mid, m in current.items() if not m.forced_tool} == {
-        "claude-fable-5-1", "claude-opus-5-5", "claude-sonnet-5-5",
-    }
+    # All four take `auto`: three answer a forced tool choice with a 400, and
+    # Haiku 5.5 thinks by default and was never verified with a forced call.
+    assert {mid for mid, m in current.items() if not m.forced_tool} == set(current)
     assert {mid: m.speed for mid, m in current.items()} == {
-        "claude-haiku-4-5": "Fastest", "claude-sonnet-5-5": "Fast",
-        "claude-opus-5-5": "Moderate", "claude-fable-5-1": "Slower",
+        "claude-haiku-5-5": "Fastest", "claude-sonnet-5-5": "Fast",
+        "claude-opus-5-5": "Moderate", "claude-fable-5-2": "Slower",
     }
-    assert current["claude-haiku-4-5"].retires_after == "2026-10-15"
-    assert "claude-haiku-4-5-20251001" in current["claude-haiku-4-5"].aliases
     for m in current.values():
         assert m.summary, f"{m.id} has no label phrase"
+
+
+async def test_the_models_that_stepped_down_keep_what_they_accept():
+    """Going legacy changes the label, not the model. Fable 5.1 still answers
+    a forced tool choice with a 400 — `_legacy` used to stamp every legacy
+    model as accepting one, which would have failed every Fable 5.1 analysis
+    the day it stepped down. Haiku 4.5 keeps the dated id the old picker
+    saved, and Sonnet 4.5 retired on 2026-11-30."""
+    fable_51 = _entry("claude-fable-5-1")
+    assert (fable_51.status, fable_51.forced_tool, fable_51.successor) == (
+        "legacy", False, "claude-fable-5-2",
+    )
+    haiku_45 = _entry("claude-haiku-4-5")
+    assert (haiku_45.status, haiku_45.forced_tool, haiku_45.successor) == (
+        "legacy", True, "claude-haiku-5-5",
+    )
+    assert haiku_45.retires_after == "2026-10-15"
+    assert "claude-haiku-4-5-20251001" in haiku_45.aliases
+    sonnet_45 = _entry("claude-sonnet-4-5-20250929")
+    assert (sonnet_45.id, sonnet_45.status, sonnet_45.successor) == (
+        "claude-sonnet-4-5", "retired", "claude-sonnet-5-5",
+    )
 
 
 async def test_cost_levels_follow_the_family():
@@ -206,6 +225,8 @@ async def test_the_request_builder_agrees_with_every_catalog_id(model_id):
         # The new default and its generation: `auto`, or every hat fails.
         ("claude-sonnet-5-5", False),
         ("claude-opus-5-5", False),
+        ("claude-fable-5-2", False),
+        ("claude-haiku-5-5", False),
         ("claude-fable-5-1", False),
         # The dated alias the old picker saved still gets the forced call.
         ("claude-haiku-4-5-20251001", True),
@@ -570,8 +591,9 @@ async def test_the_route_serves_the_contract_with_no_key(client):
     for m in body["models"]:
         assert set(m) == _CONTRACT_OPTION_KEYS
         assert m["available"] is None
-    haiku = next(m for m in body["models"] if m["id"] == "claude-haiku-4-5")
-    assert haiku["retires_after"] == "2026-10-15"
+    old_haiku = next(m for m in body["models"] if m["id"] == "claude-haiku-4-5")
+    assert old_haiku["retires_after"] == "2026-10-15" and old_haiku["status"] == "legacy"
+    haiku = next(m for m in body["models"] if m["id"] == "claude-haiku-5-5")
     assert haiku["speed"] == "Fastest" and haiku["cost_level"] == 1
     sonnet = next(m for m in body["models"] if m["id"] == "claude-sonnet-5-5")
     assert sonnet["forced_tool"] is False and sonnet["status"] == "current"

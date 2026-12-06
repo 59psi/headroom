@@ -17,6 +17,10 @@ and is merged in by `merged_options`, cached for six hours per key.
 
 Facts below were checked on 2026-09-28 against Anthropic's Models overview,
 the Models API listing for a real key, and analyses of real hat photos.
+Updated 2026-12-05 from Anthropic's model reference for Claude Fable 5.2 and
+Claude Haiku 5.5 (current), Fable 5.1 and Haiku 4.5 (previous generation),
+and Sonnet 4.5's retirement on 2026-11-30. Neither new model has been timed
+on hat photos here, so neither note claims a measurement.
 """
 
 from __future__ import annotations
@@ -59,7 +63,7 @@ class CatalogModel:
     #: Relative price per token, by the family's current price: Haiku 1,
     #: Sonnet 2, Opus 3, Fable 5. Not a dollar figure on purpose — a price
     #: list rots, and "5" still reads right when every number moves together.
-    #: 4 is the gap between Opus and Fable, which costs 2.5x Opus 5.5.
+    #: 4 is the gap between Opus and Fable: Fable 5.2 costs twice Opus 5.5.
     cost_level: int | None
     #: One short phrase for the option label, which the picker renders as
     #: "<name> — <summary>" and, on the default, appends " (default)" to —
@@ -89,18 +93,23 @@ class CatalogModel:
 
 
 def _legacy(id_: str, name: str, successor: str, cost_level: int, note: str, *,
-            aliases: tuple[str, ...] = ()) -> CatalogModel:
+            forced_tool: bool = True, aliases: tuple[str, ...] = (),
+            retires_after: str | None = None) -> CatalogModel:
     """A previous-generation model Anthropic still serves.
 
-    Every one of these accepts a forced tool choice — that was verified per
-    model when each was current, which is why they were on the old list.
-    Speed is left unstated: Anthropic's latency words were given for the
-    current lineup only, and a guess here would outrank a measurement.
+    Most of these accept a forced tool choice — verified per model when each
+    was current, which is why they were on the old list. Fable 5.1 does NOT:
+    it was the first model to answer one with a 400, and stepping it down a
+    generation changes nothing about that, so the flag is per model here
+    rather than assumed (it was assumed, and Fable 5.1 would have been
+    handed the forced call the day it went legacy). Speed is left unstated:
+    Anthropic's latency words were given for the current lineup only, and a
+    guess here would outrank a measurement.
     """
     return CatalogModel(
         id=id_, name=name, status="legacy", speed=None, cost_level=cost_level,
         summary=None, note=note, successor=successor,
-        forced_tool=True, aliases=aliases,
+        forced_tool=forced_tool, aliases=aliases, retires_after=retires_after,
     )
 
 
@@ -121,18 +130,22 @@ def _retired(id_: str, name: str, successor: str, *, forced_tool: bool,
 
 SONNET = "claude-sonnet-5-5"
 OPUS = "claude-opus-5-5"
-FABLE = "claude-fable-5-1"
-HAIKU = "claude-haiku-4-5"
+FABLE = "claude-fable-5-2"
+HAIKU = "claude-haiku-5-5"
 
 #: Order is the order the picker lists them in: the default first, then up
-#: the capability ladder, then the one on its way out; then the previous
-#: generation newest first; then what is gone.
+#: the capability ladder, then the cheapest; then the previous generation
+#: newest first; then what is gone.
 CATALOG: tuple[CatalogModel, ...] = (
     # ---- current ------------------------------------------------------ #
-    # The three newest refuse a forced tool choice, so their analyses take
-    # the `auto` path — the system prompt and the user turn both instruct the
-    # call, and Sonnet 5.5 returned a structured answer on 6 of 6 real photos
-    # that way (Opus 5.5 likewise).
+    # Every current model takes the `auto` path. Sonnet 5.5, Opus 5.5 and
+    # Fable 5.2 answer a forced tool choice with a 400; Haiku 5.5 is not on
+    # Anthropic's list of those, but thinks by default — and the forced
+    # path's 1024-token ceiling is sized for the tool call alone — and it was
+    # never verified here, which is the bar for the flag. On `auto` the
+    # system prompt and the user turn both instruct the call, and Sonnet 5.5
+    # returned a structured answer on 6 of 6 real photos that way (Opus 5.5
+    # likewise).
     CatalogModel(
         id=SONNET, name="Claude Sonnet 5.5", status="current", speed="Fast",
         cost_level=2, summary="fast and inexpensive",
@@ -153,30 +166,28 @@ CATALOG: tuple[CatalogModel, ...] = (
         successor=None, forced_tool=False,
     ),
     CatalogModel(
-        id=FABLE, name="Claude Fable 5.1", status="current", speed="Slower",
+        id=FABLE, name="Claude Fable 5.2", status="current", speed="Slower",
         cost_level=5, summary="most capable, priciest",
-        note="Always thinks before answering, at five times Sonnet 5.5's price per token.",
+        note="Always thinks before answering, at four times Sonnet 5.5's price per token.",
         successor=None, forced_tool=False,
     ),
     CatalogModel(
-        id=HAIKU, name="Claude Haiku 4.5", status="current", speed="Fastest",
-        # "Per token", and the caveat in the label itself: per HAT it is not
-        # reliably the cheapest, since its cache minimum is longer than this
-        # app's prompt and it pays full input price for all of it every time
-        # (measured: cache_write=0).
-        cost_level=1, summary="cheapest per token, no caching",
+        id=HAIKU, name="Claude Haiku 5.5", status="current", speed="Fastest",
+        # Its cache minimum is 512 tokens, under this app's ~4k-token prompt,
+        # where Haiku 4.5's 4096 sat just over it (measured: cache_write=0) —
+        # so "cheapest" holds per HAT now, not only per token.
+        cost_level=1, summary="cheapest, fastest",
         note=(
-            "Its cache minimum is longer than this app's prompt, so every hat pays"
-            " full input price, and it measured no faster than Sonnet 5.5 here."
+            "A twentieth of Sonnet 5.5's price per token, and unlike Haiku 4.5 it"
+            " caches this app's prompt; not yet compared with Sonnet on hat photos."
         ),
-        successor=None, forced_tool=True,
-        # The old picker saved the dated id; both name the same model.
-        aliases=("claude-haiku-4-5-20251001",),
-        retires_after="2026-10-15",
+        successor=None, forced_tool=False,
     ),
     # ---- previous generation, still served ---------------------------- #
+    _legacy("claude-fable-5-1", "Claude Fable 5.1", FABLE, 5,
+            "Superseded by Fable 5.2, which costs less per token.", forced_tool=False),
     _legacy("claude-fable-5", "Claude Fable 5", FABLE, 5,
-            "Superseded by Fable 5.1 at the same price."),
+            "Superseded by Fable 5.2, which costs less per token."),
     _legacy("claude-opus-5", "Claude Opus 5", OPUS, 3,
             "Superseded by Opus 5.5, which costs less per token."),
     _legacy("claude-sonnet-5", "Claude Sonnet 5", SONNET, 2,
@@ -189,15 +200,21 @@ CATALOG: tuple[CatalogModel, ...] = (
             "Can't cache this app's prompt, so every hat pays full input price."),
     _legacy("claude-sonnet-4-6", "Claude Sonnet 4.6", SONNET, 2,
             "Costs more per token than Sonnet 5.5."),
+    _legacy("claude-haiku-4-5", "Claude Haiku 4.5", HAIKU, 1,
+            "Can't cache this app's prompt, so every hat pays full input price;"
+            " Haiku 5.5 costs a tenth as much per token.",
+            # The old picker saved the dated id; both name the same model.
+            aliases=("claude-haiku-4-5-20251001",), retires_after="2026-10-15"),
     _legacy("claude-opus-4-5", "Claude Opus 4.5", OPUS, 3,
             "Superseded by Opus 5.5.", aliases=("claude-opus-4-5-20251101",)),
-    _legacy("claude-sonnet-4-5", "Claude Sonnet 4.5", SONNET, 2,
-            "Superseded by Sonnet 5.5.", aliases=("claude-sonnet-4-5-20250929",)),
     # ---- retired ------------------------------------------------------ #
     # The 4.x retirees were on the forced-tool list when they were served,
     # and stay marked so: the flag records what the model accepted. The 3.x
     # ones were never verified here, so they are not — moot either way, as
     # Anthropic answers 404 before it reads the tool choice.
+    _retired("claude-sonnet-4-5", "Claude Sonnet 4.5", SONNET, forced_tool=True,
+             aliases=("claude-sonnet-4-5-20250929",),
+             note="Retired on 2026-11-30; every analysis with it now fails."),
     _retired("claude-opus-4-1", "Claude Opus 4.1", OPUS, forced_tool=True,
              note="Retired on 2026-08-05; every analysis with it now fails."),
     _retired("claude-opus-4-0", "Claude Opus 4", OPUS, forced_tool=True,

@@ -434,13 +434,15 @@ export function ClaudeModelCard() {
       description="Which Claude model analyzes hat photos. The default suits most collections."
       help={
         <>
-          {/* Not "more speed (Haiku)": Haiku 4.5 measured no faster than
-              Sonnet 5.5 on real hats, and cannot cache this prompt. What
-              each model is like is under the picker, from the catalog. */}
+          {/* Haiku is offered for PRICE, not speed: Haiku 4.5 measured no
+              faster than Sonnet 5.5 on real hats and could not cache this
+              prompt; Haiku 5.5 caches it at a twentieth of Sonnet's price per
+              token, and has not been compared on hat photos yet. What each
+              model is like is under the picker, from the catalog. */}
           <p>
             Change it for finer identification (Opus) or the most capable model
-            (Fable), at a higher price per hat; each model&rsquo;s speed and
-            relative cost show under the picker.
+            (Fable), at a higher price per hat, or for the lowest price (Haiku);
+            each model&rsquo;s speed and relative cost show under the picker.
             A pick saves as soon as you make it and applies to the next analysis;
             with a Claude key set, it is checked against the API straight away, so
             an id that isn&rsquo;t reachable shows up here rather than on your next
