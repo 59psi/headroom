@@ -26,6 +26,7 @@ from headroom.routes.admin import (
     database,
     ebay,
     errors,
+    model_check,
     prices,
     reports,
     repricing,
@@ -37,6 +38,6 @@ router = APIRouter(
 
 for _sub in (
     errors, backups, database, activity, reports, ebay, catalog, analysis, construction,
-    config, prices, repricing,
+    config, prices, repricing, model_check,
 ):
     router.include_router(_sub.router)

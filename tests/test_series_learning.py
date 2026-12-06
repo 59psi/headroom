@@ -26,7 +26,7 @@ from headroom.services.claude_analysis import (
 )
 from headroom.services.hat_analysis_pipeline import (
     _canonicalize_analysis_text,
-    _known_series,
+    known_series,
 )
 
 pytestmark = pytest.mark.anyio
@@ -107,11 +107,11 @@ async def test_meta_collections_learns_what_the_owner_entered(client):
 
 
 async def test_the_pipeline_reads_the_series_in_use(client, db_session):
-    """What `_known_series` hands the prompt is what the collection contains."""
+    """What `known_series` hands the prompt is what the collection contains."""
     await _hat(client, artist_series="Skye Walker")
     await _hat(client, artist_series="Jeremy Collins")
 
-    names = await _known_series(db_session)
+    names = await known_series(db_session)
 
     assert set(names) >= {"Skye Walker", "Jeremy Collins"}
 

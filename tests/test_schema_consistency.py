@@ -183,6 +183,10 @@ _FIRST_SHIPPED: dict[str, FirstShipped] = {
         _cols("id", "token", "label", "created_at", "expires_at", "revoked_at"),
         frozenset({"ix_share_links_token"}),
     ),
+    # 2.87.0.
+    "model_check_runs": FirstShipped(
+        _cols("id", "model_id", "started_at", "finished_at", "sample_size", "status", "results", "error"),
+    ),
 }
 
 #: (table, column) pairs allowed to differ in NOT NULL only, each for a reason

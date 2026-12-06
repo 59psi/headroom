@@ -115,3 +115,11 @@
 .hr-pick-warn {
   color: var(--neon-orange);
 }
+
+/* ----- The hat page's one-tap offer ("This may be the hat from:") ----- */
+/* Set apart from the "No purchase linked" line it replaces: a cyan rule, the
+ * same accent the app gives information it is offering rather than stating. */
+.hr-purchase-offer {
+  padding-left: 0.75rem;
+  border-left: 2px solid rgb(var(--neon-cyan-rgb) / 0.35);
+}

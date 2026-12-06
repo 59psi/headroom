@@ -421,32 +421,32 @@ async def test_a_rescan_repairs_a_model_name_that_contradicts_the_construction(c
     from headroom.models.hat import Hat
     from headroom.services.hat_analysis_pipeline import (
         _apply_analysis,
-        _strip_contradicting_construction,
+        strip_contradicting_construction,
     )
 
     # Removed, not rewritten: "A-Game Thermal" would be inventing a product
     # name, where "A-Game" is merely less specific and true.
-    assert _strip_contradicting_construction("A-Game HYDROLite", "Thermal") == "A-Game"
-    assert _strip_contradicting_construction("Trenches Icon Hydro", "Thermal") == "Trenches Icon"
+    assert strip_contradicting_construction("A-Game HYDROLite", "Thermal") == "A-Game"
+    assert strip_contradicting_construction("Trenches Icon Hydro", "Thermal") == "Trenches Icon"
 
     # A name that agrees is left exactly as it is.
-    assert _strip_contradicting_construction("Coronado HYDROLite", "HYDROLite") == "Coronado HYDROLite"
-    assert _strip_contradicting_construction("A-Game Hydro", "HYDRO") == "A-Game Hydro"
+    assert strip_contradicting_construction("Coronado HYDROLite", "HYDROLite") == "Coronado HYDROLite"
+    assert strip_contradicting_construction("A-Game Hydro", "HYDRO") == "A-Game Hydro"
 
     # Word boundaries: HYDRO must not match inside HYDROLite, or a genuine
     # HYDROLite hat would end up reading "Coronado Lite".
-    assert _strip_contradicting_construction("Coronado HYDROLite", "Waxed Canvas") == "Coronado"
+    assert strip_contradicting_construction("Coronado HYDROLite", "Waxed Canvas") == "Coronado"
 
     # Nothing stated means nothing may be claimed. This used to leave the name
     # alone, which quietly parked Claude's construction guess in `model_name` —
     # the field a person actually reads — while `construction` stayed blank.
     # Analysis no longer decides construction at all, and a name asserting one
     # is that same decision in a different column.
-    assert _strip_contradicting_construction("A-Game HYDROLite", None) == "A-Game"
-    assert _strip_contradicting_construction("Trenches Icon Hydro", None) == "Trenches Icon"
+    assert strip_contradicting_construction("A-Game HYDROLite", None) == "A-Game"
+    assert strip_contradicting_construction("Trenches Icon Hydro", None) == "Trenches Icon"
     # A name carrying no construction is untouched either way.
-    assert _strip_contradicting_construction("Coronado Rope", None) == "Coronado Rope"
-    assert _strip_contradicting_construction(None, "Thermal") is None
+    assert strip_contradicting_construction("Coronado Rope", None) == "Coronado Rope"
+    assert strip_contradicting_construction(None, "Thermal") is None
 
     # And it runs on the analysis path, so a rescan fixes stored rows even when
     # Claude returns no model name of its own.

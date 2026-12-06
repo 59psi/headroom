@@ -132,6 +132,10 @@ export const qk = {
         : ['admin', 'hat-purchases', hatId] as const),
     frozenPrices: () => ['admin', 'frozen-prices'] as const,
     constructionAudit: () => ['admin', 'construction-audit'] as const,
+    /** Model check runs; with an id, that run's hats. The list is a PREFIX of
+     *  every run's key, so refreshing it refreshes an open run too. */
+    modelCheck: (runId?: number) =>
+      (runId === undefined ? ['admin', 'model-check'] as const : ['admin', 'model-check', runId] as const),
     colorwayStatus: () => ['admin', 'colorway-status'] as const,
     backups: () => ['admin', 'backups'] as const,
     backupHealth: () => ['admin', 'backup-health'] as const,

@@ -18,6 +18,7 @@ import { DatabaseImportCard } from '../components/settings/DatabaseImportCard';
 import { LogoCard } from '../components/settings/LogoCard';
 import { ColorwayCatalogCard } from '../components/settings/ColorwayCatalogCard';
 import { PurchasesCard } from '../components/settings/PurchasesCard';
+import { ModelCheckCard } from '../components/settings/ModelCheckCard';
 import { AccountCard } from '../components/settings/AccountCard';
 import { ShareLinksCard } from '../components/settings/ShareLinksCard';
 import { TagsCard } from '../components/settings/TagsCard';
@@ -88,6 +89,7 @@ export const SECTIONS: readonly Section[] = [
     cards: [
       { Card: AnthropicKeyCard, name: 'Claude API key', keywords: 'anthropic api key token claude ai vision' },
       { Card: ClaudeModelCard, name: 'Claude model', keywords: 'model opus sonnet haiku fable anthropic retired' },
+      { Card: ModelCheckCard, name: 'Model check', keywords: 'model check test accuracy compare benchmark cost receipts' },
       { Card: GoogleVisionKeyCard, name: 'Google Vision key', keywords: 'google cloud vision logo brand fallback api key' },
       { Card: AnalysisQueueCard, name: 'Analysis queue', keywords: 'queue worker reanalyze re-analyze backlog analyze' },
       { Card: RecentErrorsCard, name: 'Recent analysis errors', keywords: 'errors failures failed retry' },

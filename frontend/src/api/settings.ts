@@ -8,6 +8,7 @@ import type {
   RecentError, TagBaseStatus, ConstructionAuditRow, ConstructionClearResult, RepricingStatus,
   ReanalyzeAllResult, AnalysisJobDetail, CatalogStatus, SharedPriceGroup,
   UnclaimedFromPurchases, RepricingRunResult, RepricingSweepStarted, RetentionStatus, LogoStatus,
+  ModelCheckRunDetail, ModelCheckStart, ModelCheckStarted, ModelCheckStatus,
 } from '../types';
 
 export function getLogo() {
@@ -301,6 +302,24 @@ export function getColorwayStatus() {
 /** Kick off the colorway harvest. 202 — the work continues in the background. */
 export function refreshColorwayCatalog() {
   return apiFetch<CatalogRefreshStarted>('/api/admin/colorways/refresh', { method: 'POST' });
+}
+
+/** Recent model checks and whether one is running. */
+export function getModelCheck() {
+  return apiFetch<ModelCheckStatus>('/api/admin/model-check');
+}
+
+/** One model check, hat by hat. */
+export function getModelCheckRun(runId: number) {
+  return apiFetch<ModelCheckRunDetail>(`/api/admin/model-check/${runId}`);
+}
+
+/** Start a model check. Every hat is a paid Claude call — the card asks first. */
+export function startModelCheck(body: ModelCheckStart) {
+  return apiFetch<ModelCheckStarted>('/api/admin/model-check', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
 }
 
 /** Whether scheduled backups are actually running — the file list can't say. */
