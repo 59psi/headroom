@@ -292,6 +292,38 @@ class AnalyzedColor:
     tier: str
 
 
+@dataclass(frozen=True)
+class TokenUsage:
+    """What one analysis consumed, as the API counted it.
+
+    `input_tokens` is the UNCACHED input only — the API reports cache reads
+    and cache writes beside it, not inside it — so a cost is the sum of all
+    four at their own prices (`model_catalog.Prices.cost`).
+    """
+
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cache_read_tokens: int = 0
+    cache_write_tokens: int = 0
+
+    @classmethod
+    def of(cls, message: object) -> TokenUsage | None:
+        usage = getattr(message, "usage", None)
+        if usage is None:
+            return None
+
+        def count(name: str) -> int:
+            value = getattr(usage, name, None)
+            return value if isinstance(value, int) else 0
+
+        return cls(
+            input_tokens=count("input_tokens"),
+            output_tokens=count("output_tokens"),
+            cache_read_tokens=count("cache_read_input_tokens"),
+            cache_write_tokens=count("cache_creation_input_tokens"),
+        )
+
+
 @dataclass
 class HatAnalysis:
     brand: str | None
@@ -322,10 +354,20 @@ class HatAnalysis:
     colorway: str | None = None
     colors: list[AnalyzedColor] = field(default_factory=list)
     raw: dict | None = None
+    #: The call's token counts, for what it cost (the model check prices
+    #: them); None when the response carried none.
+    usage: TokenUsage | None = None
 
 
 class ClaudeAnalysisError(Exception):
     """Raised when Claude analysis fails for a recoverable reason."""
+
+
+class ClaudeAuthError(ClaudeAnalysisError):
+    """The key was refused. A subclass, so every existing handler still
+    catches it; told apart only where one failure means every later call
+    fails too — the model check stops its run instead of paying nothing for
+    twenty identical refusals."""
 
 
 def _read_image_b64(image_path: Path) -> tuple[str, str]:
@@ -633,7 +675,7 @@ async def analyze_hat_image(
         # The message text is safe — the key is never in it.
         except AuthenticationError as exc:
             logger.warning("Claude auth rejected for %s: %s", image_path.name, exc)
-            raise ClaudeAnalysisError("Invalid Anthropic API key.") from exc
+            raise ClaudeAuthError("Invalid Anthropic API key.") from exc
         except APIError as exc:
             logger.warning("Claude API error for %s: %s", image_path.name, exc)
             raise ClaudeAnalysisError(f"Anthropic API error: {exc}") from exc
@@ -683,6 +725,7 @@ async def analyze_hat_image(
             estimated_new_price_usd=payload.get("estimated_new_price_usd"),
             colors=colors,
             raw=payload,
+            usage=TokenUsage.of(message),
         )
     except (KeyError, TypeError, ValueError) as exc:
         raise ClaudeAnalysisError(f"Could not parse Claude response: {exc}") from exc

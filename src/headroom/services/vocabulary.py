@@ -105,7 +105,7 @@ async def distinct_values(
     the same curated `known` list a write would be given. This used to keep
     whichever variant sorted first, so with `NEON` on one hat and `Neon` on
     three the picker suggested `NEON` while typing either stored `Neon`; and
-    `_known_series` hands this list to Claude as the spelling to use EXACTLY,
+    `hat_analysis_pipeline.known_series` hands this list to Claude as the spelling to use EXACTLY,
     so the analysis path learned the minority spelling too.
 
     Counted per spelling, because `_preferred` breaks ties by how common a

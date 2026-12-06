@@ -164,6 +164,56 @@ describe('HatPurchasePanel', () => {
     });
   });
 
+  it('offers the receipt the server suggests, and one tap links it', async () => {
+    const user = userEvent.setup();
+    route({
+      '/purchases/for-hat/5': { linked: [], options: [OPTION(RECEIPT)], suggested_purchase_id: 21 },
+      '/purchases/21/link': { hat_id: 5, wrote: ['colorway'], moved_from_hat_id: null, replaced_purchase_id: null },
+    });
+    renderWithProviders(<HatPurchasePanel hat={hatFixture({ id: 5, analysis_status: 'ok' })} />);
+    expect(await screen.findByText('This may be the hat from:')).toBeInTheDocument();
+    // The offer replaces the count line rather than sitting beside it.
+    expect(screen.queryByText(/No purchase linked/)).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Link Trenches Icon Hydro - Misty Trails to this hat' }));
+
+    await waitFor(() => expect(callsTo('/purchases/21/link')).toHaveLength(1));
+    const [, init] = callsTo('/purchases/21/link')[0];
+    expect(JSON.parse(String((init as RequestInit).body))).toEqual({ hat_id: 5 });
+  });
+
+  it('“Not this one” puts the offer away, writes nothing, and leaves the full list', async () => {
+    const user = userEvent.setup();
+    route({ '/purchases/for-hat/5': { linked: [], options: [OPTION(RECEIPT)], suggested_purchase_id: 21 } });
+    renderWithProviders(<HatPurchasePanel hat={hatFixture({ id: 5, analysis_status: 'ok' })} />);
+    await user.click(await screen.findByRole('button', { name: 'Trenches Icon Hydro - Misty Trails is not this hat' }));
+    expect(screen.queryByText('This may be the hat from:')).toBeNull();
+    expect(screen.getByText(/No purchase linked/)).toHaveTextContent('one on record fits');
+    expect(screen.getByRole('button', { name: 'Link a purchase…' })).toBeInTheDocument();
+    expect(callsTo('/link')).toHaveLength(0);
+  });
+
+  it('waits for the analysis before asking — the offer is judged on its answer', async () => {
+    route({ '/purchases/for-hat/5': { linked: [], options: [OPTION(RECEIPT)], suggested_purchase_id: 21 } });
+    renderWithProviders(<HatPurchasePanel hat={hatFixture({ id: 5, analysis_status: 'pending' })} />);
+    expect(await screen.findByText(/checked once the analysis finishes/)).toBeInTheDocument();
+    expect(callsTo('/purchases/for-hat/')).toHaveLength(0);
+  });
+
+  it('asks again when an analysis lands, rather than keeping the answer from before it', async () => {
+    route({ '/purchases/for-hat/5': { linked: [], options: [OPTION(RECEIPT)] } });
+    const before = hatFixture({ id: 5, analysis_status: 'ok', analyzed_at: '2026-12-06T10:00:00Z' });
+    const { rerender } = renderWithProviders(<HatPurchasePanel hat={before} />);
+    await screen.findByText(/No purchase linked/);
+    expect(callsTo('/purchases/for-hat/5')).toHaveLength(1);
+
+    rerender(<HatPurchasePanel hat={{ ...before, colorway: 'Misty Trails', analyzed_at: '2026-12-06T10:01:00Z' }} />);
+    await waitFor(() => expect(callsTo('/purchases/for-hat/5')).toHaveLength(2));
+    // A re-render with nothing new asks nothing.
+    rerender(<HatPurchasePanel hat={{ ...before, colorway: 'Misty Trails', analyzed_at: '2026-12-06T10:01:00Z' }} />);
+    await new Promise(r => setTimeout(r, 20));
+    expect(callsTo('/purchases/for-hat/5')).toHaveLength(2);
+  });
+
   it('a purchase on another hat is offered, and choosing it says it moves', async () => {
     const user = userEvent.setup();
     route({ '/purchases/for-hat/5': { linked: [], options: [OPTION(ELSEWHERE)] } });

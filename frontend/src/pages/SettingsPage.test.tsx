@@ -203,6 +203,7 @@ const SECTION_CARDS: Record<string, string[]> = {
   analysis: [
     'Claude API key',
     'Claude model',
+    'Model check',
     'Google Vision key',
     'Analysis queue',
     'Recent analysis errors',

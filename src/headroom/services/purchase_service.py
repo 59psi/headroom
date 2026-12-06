@@ -508,6 +508,14 @@ def _model_tier(hat_model: str | None, purchase_model: str) -> int | None:
     return None
 
 
+def model_agrees(hat_model: str | None, purchase_model: str | None) -> bool:
+    """The matcher's model rule, for a caller outside it: would a hat named
+    `hat_model` pass the model gate for a receipt for `purchase_model`?
+    The model check scores Claude's answers with it, so "model right" there
+    means exactly what the matcher would accept."""
+    return bool(purchase_model) and _model_tier(hat_model, purchase_model) is not None
+
+
 #: How far a receipt's order DATE may run past the day its hat was added. The
 #: order date is the receipt's own calendar day (stored as midnight) and
 #: `created_at` is UTC, so a hat added on a Pacific evening already reads as
@@ -1541,7 +1549,76 @@ async def purchases_for_hat(db: AsyncSession, hat_id: int) -> dict:
         if p.hat_id != hat.id and not naming.is_accessory(p.item_title)
     ]
     options.sort(key=_by_fit)
-    return {"linked": [p for p in purchases if p.hat_id == hat.id], "options": options}
+    linked = [p for p in purchases if p.hat_id == hat.id]
+    return {
+        "linked": linked,
+        "options": options,
+        "suggested_purchase_id": None if linked else _suggestion(hat, options),
+    }
+
+
+#: How long before a hat was added its order may be and still count as
+#: evidence on its own. A hat is photographed when its box arrives, weeks
+#: after the order, not years: the 42 units ordered from 2026-10-22 on were
+#: still unphotographed six weeks later.
+SUGGEST_ORDERED_WITHIN = timedelta(days=90)
+
+
+def _suggestion(hat: Hat, options: list[dict]) -> int | None:
+    """The one receipt the hat page offers to link with a single tap, or None.
+
+    Stricter than `fits` on purpose. `fits` is the matcher's gate, and the
+    gate passes on the MODEL alone when the hat has no colorway on record —
+    common, because a colorway Claude reads is kept only when it names a real
+    product (`catalog_service.is_real_product`). On 2026-12-05 that made a
+    Pine Green receipt from 2024 a tie between two grey hats added in 2026
+    (hats 103 and 124); the matcher left it, rightly, but from either hat's
+    side that receipt was the single best fit, and a suggestion shown there
+    would have been a confident wrong answer. The photo's colors can't stand
+    in for the name: melin's names are marketing ("Cashmere Blue" photographs
+    grey, "Safety Green" yellow) — 22 of 98 photo-verified links disagreed
+    with their own hat's colors when that was tried.
+
+    So a free, fitting receipt is offered only with evidence beyond the
+    model: its colorway AGREES by name with the hat's, or it was ordered in
+    the weeks before the hat was added (`SUGGEST_ORDERED_WITHIN`) — the hat
+    that just arrived. The date veto already refuses one ordered after.
+
+    Several equally good receipts are fine only when they are the same line
+    of the same order — interchangeable units of one purchase. Any other tie
+    (three colorways of one line ordered together, and a hat whose colorway
+    nobody named) is the owner's to break in the full list, which the panel
+    still offers.
+    """
+    candidates = [
+        o for o in options
+        if o["fits"] and o["linked_hat_id"] is None
+        and (MatchAgreement.colorway in o["agrees"] or _ordered_just_before(o["order_date"], hat))
+    ]
+    if not candidates:
+        return None
+    best = max(o["score"] for o in candidates)
+    top = [o for o in candidates if o["score"] == best]
+    if len({_same_purchase_key(o) for o in top}) > 1:
+        return None
+    return min(o["id"] for o in top)
+
+
+def _ordered_just_before(order_date: datetime | None, hat: Hat) -> bool:
+    """Ordered on or within `SUGGEST_ORDERED_WITHIN` before the hat was added
+    (the date veto's slack allows the order day to read one past it)."""
+    if order_date is None or hat.created_at is None:
+        return False
+    gap = hat.created_at.date() - order_date.date()
+    return -ORDER_DATE_SLACK <= gap <= SUGGEST_ORDERED_WITHIN
+
+
+def _same_purchase_key(option: dict) -> tuple:
+    """What makes two receipt rows interchangeable: one line of one order."""
+    return (
+        option["order_ref"], naming.name_key(option["item_title"]),
+        naming.name_key(option["colorway"]), naming.name_key(option["size"]), option["price"],
+    )
 
 
 #: What `_fit` adds to a pick-list row.

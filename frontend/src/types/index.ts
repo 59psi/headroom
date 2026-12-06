@@ -794,6 +794,10 @@ export interface PurchaseOption extends PurchaseRead {
 export interface PurchasesForHat {
   linked: PurchaseRead[];
   options: PurchaseOption[];
+  /** The one free receipt to offer with a tap: it fits, and agrees on
+   *  colorway or was ordered in the weeks before the hat was added. Decided
+   *  server-side (`purchase_service._suggestion`); null when none qualifies. */
+  suggested_purchase_id: number | null;
 }
 
 export interface PurchaseLink {
@@ -1223,4 +1227,76 @@ export interface ShareLinkCreated {
   id: number;
   token: string;
   url_path: string;
+}
+
+// ---- Model check (Settings → Analysis → Model check) --------------------- //
+
+/** `ModelCheckState` — `interrupted` is a run the app restarted during. */
+export type ModelCheckState = 'running' | 'done' | 'failed' | 'interrupted';
+
+export interface ModelCheckStart {
+  model_id: string;
+  sample_size: number;
+}
+
+export interface ModelCheckStarted {
+  run_id: number;
+  /** The real size: as asked, or every eligible hat when there are fewer. */
+  sample_size: number;
+}
+
+/** One hat of a run: its confirmed receipt against the model's answer. */
+export interface ModelCheckHat {
+  hat_id: number;
+  purchase_id: number;
+  thumb_path: string | null;
+  receipt_title: string;
+  receipt_model: string | null;
+  receipt_colorway: string | null;
+  answer_model: string | null;
+  answer_colorway: string | null;
+  /** The matcher's model rule. */
+  model_right: boolean | null;
+  /** null: the model named no colorway (not the same as a wrong one). */
+  colorway_right: boolean | null;
+  seconds: number | null;
+  /** US dollars at `prices_as_of` list prices; null when none on record. */
+  cost: number | null;
+  input_tokens: number | null;
+  output_tokens: number | null;
+  cache_read_tokens: number | null;
+  cache_write_tokens: number | null;
+  error: string | null;
+}
+
+export interface ModelCheckRunRead {
+  id: number;
+  model_id: string;
+  model_name: string;
+  status: ModelCheckState;
+  started_at: string;
+  finished_at: string | null;
+  sample_size: number;
+  done: number;
+  errors: number;
+  model_right: number;
+  colorway_right: number;
+  colorway_named: number;
+  avg_seconds: number | null;
+  cost_total: number | null;
+  cost_per_hat: number | null;
+  error: string | null;
+}
+
+export interface ModelCheckRunDetail extends ModelCheckRunRead {
+  hats: ModelCheckHat[];
+}
+
+export interface ModelCheckStatus {
+  running: boolean;
+  /** Hats with an owner-confirmed receipt a run can be scored on. */
+  eligible: number;
+  sample_sizes: number[];
+  prices_as_of: string;
+  runs: ModelCheckRunRead[];
 }

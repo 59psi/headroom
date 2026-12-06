@@ -33,6 +33,22 @@
   overflow-wrap: anywhere;
 }
 
+/* ----- Model check --------------------------------------------------- */
+
+/* A hat's thumbnail beside its receipt in a run's hat list — small, since
+   the receipt and the answer are what is being read. */
+.hr-an-mc-thumb {
+  flex: 0 0 auto;
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: contain;
+}
+
+/* An answer that disagrees with its receipt, or a hat that failed. */
+.hr-an-mc-miss {
+  color: var(--neon-orange);
+}
+
 /* The finest print: sample ids, "showing the first N", truncation notes. */
 .hr-an-fine {
   font-size: var(--fs-xs);

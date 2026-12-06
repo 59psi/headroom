@@ -38,7 +38,9 @@ result, and three independent price signals per hat.
   Opus 5.5, Haiku 5.5, Fable, Sonnet 5, Opus 5, Opus 4.8, Opus 4.7) — not on
   Haiku 4.5 or Opus 4.6.
   Each analysis logs
-  `cache_read=`/`cache_write=` token counts.
+  `cache_read=`/`cache_write=` token counts. A **model check** tries any
+  Claude model on hats whose receipts you confirmed and reports how often it
+  names them right, the seconds per hat and the cost.
   Retail price is **looked up**, not guessed: a table of melin's real list
   prices by construction (cross-checked against order history) answers first,
   and Claude's estimate fills in where the table has no row. The table never
@@ -80,7 +82,8 @@ result, and three independent price signals per hat.
   matched to *this* product, condition and size — re-checked nightly without
   spending a Claude call.
 - **Real cost basis** — import order line items from your purchase emails;
-  they match to hats and record what you *actually paid*, and when.
+  they match to hats and record what you *actually paid*, and when. A new
+  hat's page offers the receipt it most likely came from — one tap links it.
 - **Valuation dashboard** — totals, retention %, top hats by value, realized
   value from sales, and a wear-rotation nudge.
 - **Insurance-grade inventory report** — print-friendly HTML → Save as PDF.
@@ -810,12 +813,14 @@ src/headroom/
 │   │                            #  _shared, _background helpers
 │   └── admin/                   # errors, backups, activity, reports, ebay,
 │                                #  catalog, analysis, construction, prices,
-│                                #  repricing, config — prefix + auth once
+│                                #  repricing, config, model_check — prefix +
+│                                #  auth once
 ├── schemas/                     # Pydantic I/O, one module per route area
-└── services/                    # the domain logic — 44 modules, among them:
+└── services/                    # the domain logic — 51 modules, among them:
     ├── hat_service.py           # every hat write (and its audit row)
     ├── errors.py                # NotFound / Conflict / Invalid, not HTTP codes
     ├── claude_analysis.py       # Claude Vision tool-use → structured result
+    ├── model_check.py           # a model scored against confirmed receipts
     ├── background_removal.py    # rembg (ONNX) → transparent PNG
     ├── color_extraction.py      # mask-only colors + CIEDE2000 + palette
     ├── google_vision.py         # fallback brand via logo detection

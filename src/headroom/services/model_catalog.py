@@ -43,6 +43,42 @@ logger = logging.getLogger(__name__)
 Status = Literal["current", "legacy", "retired"]
 Speed = Literal["Fastest", "Fast", "Moderate", "Slower"]
 
+#: The date of the price list `Prices` were copied from (Anthropic's list
+#: prices, as the claude-api skill's model reference carried them). Shown
+#: beside every cost the model check reports, so a stale figure says so.
+PRICES_AS_OF = "2026-11-03"
+
+
+@dataclass(frozen=True)
+class Prices:
+    """US dollars per million tokens: uncached input, output, cache read.
+
+    Kept apart from `cost_level` on purpose. The picker compares models by
+    level, which survives a price change; only the model check, which
+    reports what a run actually COST, needs dollars — and it names
+    `PRICES_AS_OF` beside them. Cache reads are per model (a tenth of input
+    on most, a twentieth on Sonnet 5.5 and Opus 5.5, a fortieth on Fable
+    5.1/5.2); a five-minute cache write is 1.25x input on every model, which
+    is all this app's prompt cache uses.
+    """
+
+    input: float
+    output: float
+    cache_read: float
+
+    @property
+    def cache_write(self) -> float:
+        return self.input * 1.25
+
+    def cost(self, usage: object) -> float:
+        """Dollars for one call's `claude_analysis.TokenUsage`."""
+        return (
+            getattr(usage, "input_tokens", 0) * self.input
+            + getattr(usage, "output_tokens", 0) * self.output
+            + getattr(usage, "cache_read_tokens", 0) * self.cache_read
+            + getattr(usage, "cache_write_tokens", 0) * self.cache_write
+        ) / 1_000_000
+
 
 @dataclass(frozen=True)
 class CatalogModel:
@@ -62,7 +98,8 @@ class CatalogModel:
     speed: Speed | None
     #: Relative price per token, by the family's current price: Haiku 1,
     #: Sonnet 2, Opus 3, Fable 5. Not a dollar figure on purpose — a price
-    #: list rots, and "5" still reads right when every number moves together.
+    #: list rots, and "5" still reads right when every number moves together
+    #: (the dated `prices` below are for the model check's measured costs).
     #: 4 is the gap between Opus and Fable: Fable 5.2 costs twice Opus 5.5.
     cost_level: int | None
     #: One short phrase for the option label, which the picker renders as
@@ -86,6 +123,9 @@ class CatalogModel:
     aliases: tuple[str, ...] = ()
     #: ISO date Anthropic says it will not retire the model before.
     retires_after: str | None = None
+    #: List prices as of `PRICES_AS_OF`; None for a retired model, which
+    #: nothing can be charged for any more.
+    prices: Prices | None = None
 
     @property
     def ids(self) -> tuple[str, ...]:
@@ -93,7 +133,7 @@ class CatalogModel:
 
 
 def _legacy(id_: str, name: str, successor: str, cost_level: int, note: str, *,
-            forced_tool: bool = True, aliases: tuple[str, ...] = (),
+            prices: Prices, forced_tool: bool = True, aliases: tuple[str, ...] = (),
             retires_after: str | None = None) -> CatalogModel:
     """A previous-generation model Anthropic still serves.
 
@@ -110,6 +150,7 @@ def _legacy(id_: str, name: str, successor: str, cost_level: int, note: str, *,
         id=id_, name=name, status="legacy", speed=None, cost_level=cost_level,
         summary=None, note=note, successor=successor,
         forced_tool=forced_tool, aliases=aliases, retires_after=retires_after,
+        prices=prices,
     )
 
 
@@ -153,7 +194,7 @@ CATALOG: tuple[CatalogModel, ...] = (
             "About 5 seconds per hat on real photos, with a structured answer"
             " every time; it thinks only when a photo calls for it."
         ),
-        successor=None, forced_tool=False,
+        successor=None, forced_tool=False, prices=Prices(2.00, 10.00, 0.10),
     ),
     CatalogModel(
         id=OPUS, name="Claude Opus 5.5", status="current", speed="Moderate",
@@ -163,13 +204,13 @@ CATALOG: tuple[CatalogModel, ...] = (
             " \"Trenches\"), at about 11 seconds and about 1.7 times Sonnet 5.5's"
             " output per hat; it always thinks first."
         ),
-        successor=None, forced_tool=False,
+        successor=None, forced_tool=False, prices=Prices(4.00, 20.00, 0.20),
     ),
     CatalogModel(
         id=FABLE, name="Claude Fable 5.2", status="current", speed="Slower",
         cost_level=5, summary="most capable, priciest",
         note="Always thinks before answering, at four times Sonnet 5.5's price per token.",
-        successor=None, forced_tool=False,
+        successor=None, forced_tool=False, prices=Prices(8.00, 40.00, 0.20),
     ),
     CatalogModel(
         id=HAIKU, name="Claude Haiku 5.5", status="current", speed="Fastest",
@@ -181,32 +222,40 @@ CATALOG: tuple[CatalogModel, ...] = (
             "A twentieth of Sonnet 5.5's price per token, and unlike Haiku 4.5 it"
             " caches this app's prompt; not yet compared with Sonnet on hat photos."
         ),
-        successor=None, forced_tool=False,
+        # The price for prompts up to 100K tokens; this app's is ~4k.
+        successor=None, forced_tool=False, prices=Prices(0.10, 0.50, 0.01),
     ),
     # ---- previous generation, still served ---------------------------- #
     _legacy("claude-fable-5-1", "Claude Fable 5.1", FABLE, 5,
-            "Superseded by Fable 5.2, which costs less per token.", forced_tool=False),
+            "Superseded by Fable 5.2, which costs less per token.", forced_tool=False,
+            prices=Prices(10.00, 50.00, 0.25)),
     _legacy("claude-fable-5", "Claude Fable 5", FABLE, 5,
-            "Superseded by Fable 5.2, which costs less per token."),
+            "Superseded by Fable 5.2, which costs less per token.",
+            prices=Prices(10.00, 50.00, 1.00)),
     _legacy("claude-opus-5", "Claude Opus 5", OPUS, 3,
-            "Superseded by Opus 5.5, which costs less per token."),
+            "Superseded by Opus 5.5, which costs less per token.",
+            prices=Prices(5.00, 25.00, 0.50)),
     _legacy("claude-sonnet-5", "Claude Sonnet 5", SONNET, 2,
-            "Superseded by Sonnet 5.5 at the same price, which answered faster here."),
+            "Superseded by Sonnet 5.5 at the same price, which answered faster here.",
+            prices=Prices(2.00, 10.00, 0.20)),
     _legacy("claude-opus-4-8", "Claude Opus 4.8", OPUS, 3,
-            "Superseded by Opus 5.5."),
+            "Superseded by Opus 5.5.", prices=Prices(5.00, 25.00, 0.50)),
     _legacy("claude-opus-4-7", "Claude Opus 4.7", OPUS, 3,
-            "Superseded by Opus 5.5."),
+            "Superseded by Opus 5.5.", prices=Prices(5.00, 25.00, 0.50)),
     _legacy("claude-opus-4-6", "Claude Opus 4.6", OPUS, 3,
-            "Can't cache this app's prompt, so every hat pays full input price."),
+            "Can't cache this app's prompt, so every hat pays full input price.",
+            prices=Prices(5.00, 25.00, 0.50)),
     _legacy("claude-sonnet-4-6", "Claude Sonnet 4.6", SONNET, 2,
-            "Costs more per token than Sonnet 5.5."),
+            "Costs more per token than Sonnet 5.5.", prices=Prices(3.00, 15.00, 0.30)),
     _legacy("claude-haiku-4-5", "Claude Haiku 4.5", HAIKU, 1,
             "Can't cache this app's prompt, so every hat pays full input price;"
             " Haiku 5.5 costs a tenth as much per token.",
+            prices=Prices(1.00, 5.00, 0.10),
             # The old picker saved the dated id; both name the same model.
             aliases=("claude-haiku-4-5-20251001",), retires_after="2026-10-15"),
     _legacy("claude-opus-4-5", "Claude Opus 4.5", OPUS, 3,
-            "Superseded by Opus 5.5.", aliases=("claude-opus-4-5-20251101",)),
+            "Superseded by Opus 5.5.", prices=Prices(5.00, 25.00, 0.50),
+            aliases=("claude-opus-4-5-20251101",)),
     # ---- retired ------------------------------------------------------ #
     # The 4.x retirees were on the forced-tool list when they were served,
     # and stay marked so: the flag records what the model accepted. The 3.x

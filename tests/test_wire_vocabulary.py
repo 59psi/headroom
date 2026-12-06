@@ -22,6 +22,7 @@ from headroom.schemas.admin import (
     AnalysisJobStatus,
     ImportSourceKind,
     MatchAgreement,
+    ModelCheckState,
     RestorePointKind,
     SuspectReason,
 )
@@ -57,6 +58,7 @@ _UNIONS: list[tuple[str, str, type[StrEnum]]] = [
 _ALIASES: list[tuple[str, type[StrEnum]]] = [
     ("MatchAgreement", MatchAgreement),
     ("SuspectReason", SuspectReason),
+    ("ModelCheckState", ModelCheckState),
 ]
 
 

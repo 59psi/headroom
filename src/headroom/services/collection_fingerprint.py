@@ -67,6 +67,9 @@ EXCLUDED_TABLES: frozenset[str] = frozenset({
     "analysis_jobs",
     "import_jobs",
     "import_job_items",
+    # The app measuring Claude models against the owner's receipts: a run
+    # writes a row per check and changes nothing about any hat.
+    "model_check_runs",
 })
 
 #: Columns rewritten on rows whose content did not change, or holding a

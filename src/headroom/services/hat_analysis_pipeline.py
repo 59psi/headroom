@@ -424,7 +424,7 @@ async def _analyze(db: AsyncSession, hat: Hat, photo_path: Path, *, t_rembg: flo
                 photo_path, api_key,
                 model=model_id, selected_style=hat.style,
                 selected_construction=hat.construction,
-                known_series=await _known_series(db),
+                known_series=await known_series(db),
             )
         except claude_analysis.ClaudeAnalysisError as exc:
             logger.warning(
@@ -768,7 +768,7 @@ def _apply_construction(hat: Hat, construction: str | None) -> None:
     return
 
 
-def _strip_contradicting_construction(
+def strip_contradicting_construction(
     model_name: str | None, construction: str | None
 ) -> str | None:
     """Drop a construction from the model name that the hat isn't.
@@ -842,7 +842,7 @@ def _keep_on_null(incoming: str | None, current: str | None) -> str | None:
     return incoming if incoming else current
 
 
-async def _known_series(db) -> list[str]:
+async def known_series(db) -> list[str]:
     """Series/collab names the collection already uses, for the prompt.
 
     A series is rarely legible in a photo — often it's a woven label or an
@@ -937,7 +937,7 @@ def _apply_analysis(hat: Hat, analysis: claude_analysis.HatAnalysis) -> str | No
     # it, and guessing where the model ends is how a correct name gets
     # truncated.
     model_name, leaked = naming.split_model_colorway(analysis.model_name)
-    hat.model_name = _strip_contradicting_construction(
+    hat.model_name = strip_contradicting_construction(
         _keep_on_null(model_name, hat.model_name), hat.construction
     )
     hat.model_confidence = analysis.model_confidence

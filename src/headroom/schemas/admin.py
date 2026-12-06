@@ -610,6 +610,10 @@ class PurchaseOption(PurchaseRead):
 class PurchasesForHat(BaseModel):
     linked: list[PurchaseRead]
     options: list[PurchaseOption]
+    #: The one free receipt the hat page offers to link with a tap — it fits
+    #: AND agrees on colorway by name (`purchase_service._suggestion`). None
+    #: when the hat is linked, nothing qualifies, or the best are a real tie.
+    suggested_purchase_id: int | None = None
 
 
 class PurchaseLink(BaseModel):
@@ -1046,3 +1050,92 @@ class UnmatchOneResult(BaseModel):
 class UnmatchAllResult(BaseModel):
     unmatched: int
     fields_cleared: int
+
+
+# ---- model check ------------------------------------------------------------ #
+
+
+class ModelCheckState(StrEnum):
+    """Where a model check run stands. `interrupted` is reported, never
+    stored: a row still 'running' that no live process owns (the app
+    restarted mid-run) — see `model_check.state_of`."""
+
+    running = "running"
+    done = "done"
+    failed = "failed"
+    interrupted = "interrupted"
+
+
+class ModelCheckStart(BaseModel):
+    #: The same id shape the model setting accepts — a dated snapshot or a
+    #: model newer than this build's catalog is allowed.
+    model_id: str = Field(min_length=3, max_length=120, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
+    sample_size: int
+
+
+class ModelCheckStarted(BaseModel):
+    run_id: int
+    #: The run's real size: the sample asked for, or every eligible hat when
+    #: there are fewer.
+    sample_size: int
+
+
+class ModelCheckHat(BaseModel):
+    """One hat of a run: what its confirmed receipt says, what the model said."""
+
+    hat_id: int
+    purchase_id: int
+    thumb_path: str | None = None
+    receipt_title: str
+    receipt_model: str | None = None
+    receipt_colorway: str | None = None
+    #: The model's answer, cleaned exactly as the pipeline would store it.
+    answer_model: str | None = None
+    answer_colorway: str | None = None
+    #: The matcher's model rule (`purchase_service.model_agrees`).
+    model_right: bool | None = None
+    #: Same name by `naming.name_key`; None when the model named no colorway.
+    colorway_right: bool | None = None
+    seconds: float | None = None
+    #: US dollars at `prices_as_of` list prices; None for a model with none.
+    cost: float | None = None
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    cache_read_tokens: int | None = None
+    cache_write_tokens: int | None = None
+    error: str | None = None
+
+
+class ModelCheckRunRead(BaseModel):
+    id: int
+    model_id: str
+    #: The catalog's name for it, else the id.
+    model_name: str
+    status: ModelCheckState
+    started_at: datetime
+    finished_at: datetime | None = None
+    sample_size: int
+    #: Hats tried so far, failures included.
+    done: int
+    errors: int
+    model_right: int
+    colorway_right: int
+    #: Hats the model named any colorway for — right or wrong.
+    colorway_named: int
+    avg_seconds: float | None = None
+    cost_total: float | None = None
+    cost_per_hat: float | None = None
+    error: str | None = None
+
+
+class ModelCheckRunDetail(ModelCheckRunRead):
+    hats: list[ModelCheckHat]
+
+
+class ModelCheckStatus(BaseModel):
+    running: bool
+    #: Hats with an owner-confirmed receipt that a run can be scored on.
+    eligible: int
+    sample_sizes: list[int]
+    prices_as_of: str
+    runs: list[ModelCheckRunRead]

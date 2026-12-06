@@ -6,6 +6,38 @@ All notable changes are documented here. This project follows
 
 ## [Unreleased]
 
+## [2.87.0] — 2026-12-06
+
+Two features: a new hat's page offers the receipt it probably came from, and
+a model check scores any Claude model against your own confirmed receipts.
+The app adds one table for model check runs on its first boot; nothing to do
+on upgrade.
+
+### Added
+
+- **The hat page offers a receipt** (the **Purchase** panel). When a hat has
+  no purchase linked and one unlinked receipt fits it, *This may be the hat
+  from:* names that receipt with **Link it** and **Not this one**. A fit by
+  model name alone isn't enough. The receipt's colorway must match the hat's,
+  or it must have been ordered in the 90 days before you added the hat. If
+  several different receipts fit equally, none is offered, and
+  **Link a purchase…** still lists them all. On a new hat the offer waits for
+  the analysis to finish. Nothing is linked until you tap.
+- **Model check** (Settings → Analysis → Model check). Pick a Claude model
+  and 5, 10 or 20 hats whose purchase you linked or kept. The check sends
+  those photos to the model, the same request a real analysis makes, and
+  compares each answer with the receipt. It reports how often the model got
+  the model name right (by the rule purchase matching uses) and the colorway,
+  how many hats it named a colorway for at all, the seconds per hat, and the
+  cost per hat at Anthropic's list prices. Every model is tried on the same
+  hats, so runs line up side by side, and **Hats** shows each hat's receipt
+  next to the answer. Each hat is a paid analysis on your key, so the card
+  asks before a run starts. Nothing on any hat changes.
+
+### Changed
+
+- README: the code map counts 51 service modules (it said 44).
+
 ## [2.86.3] — 2026-12-05
 
 Purchase history: a better email prompt, and the matcher stops linking new

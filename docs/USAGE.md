@@ -40,8 +40,8 @@ Then configure the integrations in **Settings**:
    the header and home page.
 
 Settings is five tabs, grouped by errand rather than by subsystem —
-**Analysis** (the two keys above, the Claude model picker, the analysis
-queue, recent errors), **Data** (construction audit, re-pricing, frozen
+**Analysis** (the two keys above, the Claude model picker, the model check,
+the analysis queue, recent errors), **Data** (construction audit, re-pricing, frozen
 prices, shared prices, colorway catalog, purchase history, eBay),
 **Sharing** (guest browsing, share links, collection export, inventory
 report, tags, share-to-Headroom), **Device** (trust this device, account,
@@ -186,6 +186,25 @@ The same choice is on each hat's page: the **Purchase** panel shows the order
 the hat came from, and **Link a purchase…** picks one from your history, best
 fit first — including one linked to another hat, which moves it. A link you
 make or keep yourself is never flagged for checking.
+
+When a hat has no purchase yet, the panel may offer one: *This may be the hat
+from:* a receipt, with **Link it** and **Not this one**. It is offered only
+when one unlinked receipt fits the hat and there is more to go on than the
+model name — its colorway matches the hat's, or it was ordered in the 90 days
+before you added the hat (the box that just arrived). When several different
+receipts fit equally, nothing is offered and **Link a purchase…** lets you
+choose. On a new hat the offer appears once its analysis finishes. Nothing is
+linked until you tap.
+
+**Checking a model against your receipts.** Settings → Analysis → Model check
+tries a Claude model on hats whose purchase you linked or kept, and scores its
+answers against those receipts: how often it names the model (by the rule
+purchase matching uses) and the colorway, how many seconds a hat takes, and
+what a hat costs at Anthropic's list prices. Pick a model and 5, 10 or 20
+hats; every model is tried on the same hats, so runs compare side by side.
+Each hat is a paid analysis on your key, so it asks first. Nothing on any hat
+changes. **Hats** on a run lists each one: the receipt, what the model said,
+and which half it got wrong.
 
 For anything the import can't cover — bought secondhand, in person, or from a
 shop that doesn't email line items — enter **Price paid** and **Bought on**
