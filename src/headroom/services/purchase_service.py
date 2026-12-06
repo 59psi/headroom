@@ -1137,6 +1137,42 @@ async def strip_sales_tag_colorways(db: AsyncSession) -> int:
     return changed
 
 
+async def rejoin_one_size_colorways(db: AsyncSession) -> int:
+    """One-time repair: one-size lines that an export split at the last slash.
+
+    "Black / O/S" (an All Day Beanie, 2025-11) arrived as colorway "Black / O"
+    and size "S", stored as Small, and its link copied "Black / O" onto the
+    beanie. Same reach as `strip_sales_tag_colorways`: the purchase, the
+    hat's colorway where it is still the copy, and the link's `match_writes`.
+    Only a stored size of Small qualifies — that is what "S" became. Returns
+    the purchases changed.
+    """
+    changed = 0
+    purchases = (await db.execute(
+        select(Purchase).where(Purchase.colorway.is_not(None), Purchase.size == "small")
+    )).scalars().all()
+    for purchase in purchases:
+        old = purchase.colorway
+        clean, size = naming.rejoin_one_size(old, "S")
+        if size is None or clean == old:
+            continue
+        purchase.colorway = clean
+        purchase.size = naming.normalize_size(size)
+        changed += 1
+        if purchase.hat_id is not None:
+            hat = await db.get(Hat, purchase.hat_id)
+            if hat is not None and hat.colorway == old:
+                hat.colorway = clean
+        if purchase.match_writes:
+            writes = json.loads(purchase.match_writes)
+            if writes.get("colorway") == old:
+                writes["colorway"] = clean
+                purchase.match_writes = json.dumps(writes)
+    if changed:
+        await db.commit()
+    return changed
+
+
 def _price_is_the_hats_own(holder: Purchase | None) -> bool:
     """Is a hat's price a fact about the HAT, rather than a receipt's copy?
 

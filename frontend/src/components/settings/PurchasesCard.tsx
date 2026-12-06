@@ -69,11 +69,16 @@ function readItems(text: string): Record<string, unknown>[] {
  * size), so a notice read as well as the confirmation imports every hat
  * twice. The price rule exists for the same key: an export that spreads a
  * discount and one that does not give one order two prices, and the second
- * import adds it again.
+ * import adds it again. Beanies and cases print their size as "O/S", and an
+ * earlier export split "Black / O/S" at the last slash — colorway "Black / O",
+ * size "S", read as Small — so the "Colorway / Size" rule spells out that the
+ * size can hold a slash (`naming.rejoin_one_size` repairs that shape on import
+ * anyway). Free lines ($0.00 travel cases) are kept; a $0 line looks
+ * skippable, and the case it records is real.
  */
-const EMAIL_IMPORT_PROMPT = `Search my email for every melin purchase: melin.com order confirmations,
-plus melin hats and accessories I bought from other shops, on eBay or on
-melin reCap.
+const EMAIL_IMPORT_PROMPT = `Search my email for every melin purchase I've made — caps, beanies, visors,
+kids' hats, travel cases and other gear — from melin.com, other shops, eBay
+and melin reCap. Cover my whole history; lines already imported are skipped.
 
 For every ORDER LINE — not every order — produce one JSON object. Return a
 single JSON object of this exact shape and nothing else. No explanation, no
@@ -85,10 +90,12 @@ Fields for each line:
   item_title  (required) the product line exactly as printed on the receipt,
               e.g. "Odysea Packable Hydro - Hickory Denim"
   colorway    the colorway, when the receipt lists it separately from the name
-  size        e.g. "Classic", "Small"
+  size        as printed: "Classic", "Small", "X-Large"; beanies and cases
+              are usually "O/S" or "One Size", kids' hats "OSK"
   quantity    whole number; a line reading "x 2" is quantity 2
   price       per-unit price as a number, no currency symbol — the price
-              printed on that line, divided by the quantity if it is a total
+              printed on that line, divided by the quantity if it is a total;
+              0 for a free item
   order_ref   the order number
   order_date  ISO 8601, e.g. "2026-03-14"
 
@@ -96,11 +103,15 @@ Rules:
 - Read each order once, from its order confirmation or receipt. Shipping,
   "out for delivery" and delivered emails repeat the same items; use one only
   for an order with no confirmation in my mail.
+- melin receipts print a line's colorway and size together, as
+  "Black / Classic". The size is the last part and can itself contain a
+  slash: "Black / O/S" is colorway "Black", size "O/S"; "Canopy / Khaki / OSK"
+  is colorway "Canopy / Khaki", size "OSK".
 - One object per order line. Do not merge similar lines together, and do not
   deduplicate across orders — order_ref, price and size are what tell two
   genuinely separate purchases apart.
-- Include travel cases and accessories as their own lines. Do not filter
-  anything out for looking like it isn't a hat.
+- Include travel cases, accessories and free items as their own lines. Do not
+  filter anything out for looking like it isn't a hat.
 - Leave out charges that are not products: shipping, tax, tips, and shipping
   or package protection.
 - Leave out items that were cancelled, or returned or refunded in full.
@@ -122,8 +133,10 @@ function EmailPromptDisclosure() {
       </summary>
       <div className="mt-2">
         <p className="text-secondary small mb-2">
-          Paste this into Claude or ChatGPT with access to your mail. It reads your
-          melin receipts and returns the JSON this card imports.
+          Paste this into Claude or ChatGPT with access to your mail. It finds every
+          melin purchase — caps, beanies, cases, from melin.com or anywhere else —
+          and returns the JSON this card imports. Re-running it later is safe:
+          lines already here are skipped.
         </p>
         <CopyButton text={EMAIL_IMPORT_PROMPT} what="import prompt" className="mb-2" />
         <pre className="hr-prompt-text font-mono">{EMAIL_IMPORT_PROMPT}</pre>

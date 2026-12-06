@@ -26,16 +26,23 @@ nothing to do on upgrade.
   would not make.
 - "Package protection" fee lines and melin gear like the PARKIT folding chair
   are recognized as accessories, so they no longer wait under **Needs a hat**.
+- **Beanie receipts printed "Black / O/S" no longer turn into colorway
+  "Black / O" in size Small.** An export split the line at its last slash.
+  Imports now put it back together, and a one-time repair at startup fixes
+  receipts and hats that already have it.
 
 ### Changed
 
 - **The email-import prompt** (Settings → Data → Purchase history) asks for
-  melin bought anywhere — other shops, eBay, melin reCap — not only melin's
+  every melin purchase — caps, beanies, visors, kids' hats, travel cases and
+  gear, from melin.com, other shops, eBay or melin reCap — not only melin's
   own receipts. It reads each order once, from its confirmation, because
   shipping notices list the same items without prices and imported every hat
-  twice. It leaves out shipping-protection fees and cancelled or refunded
-  items, and gives each line its own printed price, so re-importing a
-  discounted order doesn't add it again.
+  twice. It explains how melin prints colorway and size together, including
+  sizes like "O/S" and "OSK". It keeps free items, leaves out
+  shipping-protection fees and cancelled or refunded items, and gives each
+  line its own printed price, so re-importing a discounted order doesn't add
+  it again.
 
 ### Dependencies
 

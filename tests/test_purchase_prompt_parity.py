@@ -137,6 +137,17 @@ async def test_the_prompt_keeps_fees_and_repeat_notices_out():
     assert re.search(r"other shops", prompt) and "eBay" in prompt, prompt
 
 
+async def test_the_prompt_covers_beanies_kids_and_free_lines():
+    """Beanies and kids' hats are purchases too, and their sizes are where an
+    export went wrong: "Black / O/S" split at the last slash became colorway
+    "Black / O" + size "S" (read as Small). A $0.00 travel case is a real
+    item on a real order."""
+    prompt = _prompt_text()
+    assert "beanies" in prompt and "kids' hats" in prompt, prompt
+    assert '"Black / O/S" is colorway "Black", size "O/S"' in prompt, prompt
+    assert re.search(r"0 for a free item", prompt), prompt
+
+
 async def test_the_prompt_fixes_which_price_a_discounted_order_gets():
     """The dedupe key includes the price: one export that spreads a discount
     across the lines and one that does not give the same order two prices,
