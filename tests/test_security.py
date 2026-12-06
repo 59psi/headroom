@@ -493,3 +493,34 @@ async def test_share_tokens_are_redacted_from_the_access_log():
     )
     filt.filter(rec3)
     assert rec3.msg == "GET /api/hats 200"
+
+
+@pytest.mark.parametrize("path", [
+    "/api/public/share/%41b3d-Ef7h_Ij1k2Lm3n4Op5q/photo/7",  # an escaped token character
+    "/api/public/%73hare/Ab3d-Ef7h_Ij1k2Lm3n4Op5q",          # an escaped prefix
+])
+async def test_an_escaped_share_path_is_redacted_too(path):
+    """uvicorn 0.55 logs the request target as sent (`raw_path`) where it used
+    to log it decoded, and the router decodes before matching — so either
+    spelling reaches the share route with a working token while matching
+    nothing in the pattern."""
+    import logging
+
+    from headroom.app import _RedactShareTokens
+
+    rec = logging.LogRecord(
+        "uvicorn.access", logging.INFO, __file__, 1,
+        '%s - "%s %s HTTP/1.1" %d', ("1.2.3.4", "GET", path, 200), None,
+    )
+    _RedactShareTokens().filter(rec)
+
+    assert "Ef7h_Ij1k2Lm3n4Op5q" not in str(rec.args), rec.args
+    assert "<redacted>" in str(rec.args)
+
+
+async def test_an_escaped_path_without_a_token_is_logged_as_sent():
+    """Decoding is only for finding a token; an ordinary escaped path keeps
+    the spelling the client sent, which is the point of logging `raw_path`."""
+    from headroom.utils.redaction import redact_share_tokens
+
+    assert redact_share_tokens("GET /api/search?q=Heather%20Grey") == "GET /api/search?q=Heather%20Grey"

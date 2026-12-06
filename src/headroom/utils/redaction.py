@@ -12,6 +12,7 @@ in view at the time.
 from __future__ import annotations
 
 import re
+from urllib.parse import unquote
 
 #: Any share-link token appearing in a URL path.
 #:
@@ -40,5 +41,17 @@ def redact_share_tokens(text: str) -> str:
     single most useful field on an error row, and a handler that recorded no
     path to protect a token would trade a real diagnostic for it. The route
     stays legible (`/api/public/share/<redacted>`) and the credential does not.
+
+    Percent-escapes are read the way the router reads them. uvicorn 0.55
+    logs the request target as SENT (`raw_path`) where it used to log it
+    decoded, and the router decodes before matching — so a path that spells
+    the prefix or the token with escapes still reaches the share route while
+    matching nothing here. When the decoded text holds a token, that form is
+    what gets logged, redacted.
     """
-    return SHARE_TOKEN_IN_PATH.sub(rf"\1{REDACTED}", text)
+    redacted = SHARE_TOKEN_IN_PATH.sub(rf"\1{REDACTED}", text)
+    if "%" in redacted:
+        decoded = unquote(redacted)
+        if SHARE_TOKEN_IN_PATH.search(decoded):
+            return SHARE_TOKEN_IN_PATH.sub(rf"\1{REDACTED}", decoded)
+    return redacted

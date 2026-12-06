@@ -9,7 +9,8 @@ All notable changes are documented here. This project follows
 ## [2.86.3] — 2026-12-05
 
 Purchase history: a better email prompt, and the matcher stops linking new
-receipts to hats you already had. No schema change, nothing to do on upgrade.
+receipts to hats you already had. Dependencies current. No schema change,
+nothing to do on upgrade.
 
 ### Fixed
 
@@ -35,6 +36,17 @@ receipts to hats you already had. No schema change, nothing to do on upgrade.
   twice. It leaves out shipping-protection fees and cancelled or refunded
   items, and gives each line its own printed price, so re-importing a
   discounted order doesn't add it again.
+
+### Dependencies
+
+Everything published at least 7 days ago, as before:
+
+- **Python:** cryptography 51.0.1, httpx 0.29.0, uvicorn 0.55.0,
+  platformdirs 4.14.9, tifffile 2026.11.26. uvicorn now logs each request
+  path exactly as the client sent it, and share links stay hidden in that
+  log however the path is written.
+- **Frontend:** vite 8.4.0, vitest 5.1.2, @types/node 26.6.11,
+  @types/react 19.3.3.
 
 ## [2.86.2] — 2026-12-02
 
