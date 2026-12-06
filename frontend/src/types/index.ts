@@ -720,12 +720,14 @@ export interface LinkedHat {
   colorway: string | null;
   size: string | null;
   construction: string | null;
+  /** When the hat was added — what a `date` reason compares against. */
+  created_at: string | null;
   photo_path: string | null;
   thumb_path: string | null;
 }
 
 /** The rule that rules a hat out for a receipt (`purchase_service._veto`). */
-export type SuspectReason = 'model' | 'construction' | 'series' | 'colorway' | 'size';
+export type SuspectReason = 'model' | 'date' | 'construction' | 'series' | 'colorway' | 'size';
 
 export interface PurchaseRead {
   id: number;

@@ -14,7 +14,7 @@ import asyncio
 import json
 import logging
 from collections.abc import Sequence
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import NamedTuple
 
 from sqlalchemy import func, or_, select, true
@@ -258,16 +258,21 @@ async def preview_import(db: AsyncSession, items: list[PurchaseLine | dict]) -> 
         for _ in range(wanted):
             # Mirrors the row expansion in `import_purchases`. A preview that
             # counted lines while the import counts units would under-report
-            # exactly the multi-buys this is meant to surface.
+            # exactly the multi-buys this is meant to surface. Every field the
+            # import writes, `order_date` included: it was left off here, and
+            # once `_veto` read the date the preview promised links the import
+            # would refuse.
             transient = Purchase(
                 source=item.source or "email",
                 order_ref=item.order_ref,
+                order_date=item.order_date,
                 item_title=title,
                 model_name=model,
                 colorway=colorway,
                 size=size,
                 price=price,
                 quantity=1,
+                raw=item.raw,
             )
             if not _looks_like_headwear(transient, hats):
                 accessories += 1
@@ -503,6 +508,19 @@ def _model_tier(hat_model: str | None, purchase_model: str) -> int | None:
     return None
 
 
+#: How far a receipt's order DATE may run past the day its hat was added. The
+#: order date is the receipt's own calendar day (stored as midnight) and
+#: `created_at` is UTC, so a hat added on a Pacific evening already reads as
+#: the next day; a day either way is the time zone, not evidence.
+ORDER_DATE_SLACK = timedelta(days=1)
+
+
+def _ordered_after_added(purchase: Purchase, hat: Hat) -> bool:
+    if purchase.order_date is None or hat.created_at is None:
+        return False
+    return purchase.order_date.date() > hat.created_at.date() + ORDER_DATE_SLACK
+
+
 def _veto(
     purchase: Purchase, hat: Hat, *, hat_price_is_evidence: bool = True
 ) -> SuspectReason | None:
@@ -522,6 +540,19 @@ def _veto(
     # claim any Trenches line. Gate narrow, score wide.
     if not purchase.model_name or _model_tier(hat.model_name, purchase.model_name) is None:
         return SuspectReason.model
+
+    # A receipt dated AFTER the hat was added is not that hat's receipt: a hat
+    # is photographed into the collection once it has arrived, and it cannot
+    # arrive before it was ordered. Nothing else here can see this. A hat
+    # still waiting on its analysis has no colorway on record, so the
+    # colorway rule stays silent, and on 2026-12-05 the preview of the owner's
+    # November orders linked a "Trenches Icon Scout Thermal - Brown
+    # Houndstooth" ×2 receipt to two grey Trenches Thermals added in August —
+    # and, with one of those taken, an old "Pine Green" receipt to a grey hat
+    # it had been tied on. A re-buy of a colorway already on the shelf is the
+    # same trap: the receipt is for the new one, still to be photographed.
+    if _ordered_after_added(purchase, hat):
+        return SuspectReason.date
 
     # Matched against the WHOLE title, because melin puts the series in either
     # half ("Trenches Links Hydro" vs "Trenches Icon Hydro - Camo").

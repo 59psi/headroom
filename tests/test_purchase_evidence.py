@@ -173,3 +173,63 @@ async def test_a_vouched_or_unlinked_purchase_has_no_reason():
     assert purchase_service.suspect_reason(purchase) == "model"
     purchase.link_confirmed_at = datetime.now(timezone.utc)
     assert purchase_service.suspect_reason(purchase) is None
+
+
+# ---- the order date -------------------------------------------------------- #
+
+
+def _scout_receipt(ordered: datetime | None) -> Purchase:
+    return Purchase(
+        item_title="Trenches Icon Scout Thermal - Brown Houndstooth",
+        model_name="Trenches Icon Scout Thermal", colorway="Brown Houndstooth",
+        size="classic", price=99.0, order_date=ordered,
+    )
+
+
+def _august_scout(**kw) -> Hat:
+    """The 2026-12-05 shelf: a grey Scout Thermal added in August, its analysis
+    still queued, so no colorway on record for the colorway rule to read."""
+    return _hat(
+        model_name="Trenches Thermal", artist_series="Scout", construction="Thermal",
+        created_at=kw.pop("created_at", datetime(2026, 8, 17, 4, 48, tzinfo=timezone.utc)), **kw,
+    )
+
+
+async def test_a_receipt_dated_after_the_hat_was_added_is_not_its_receipt():
+    """The preview linked a Nov 16 receipt to two hats added Aug 17 — nothing
+    else on record disagreed. A hat cannot arrive before it is ordered."""
+    hat = _august_scout()
+
+    assert purchase_service._veto(_scout_receipt(datetime(2026, 11, 16)), hat) == "date"
+    assert purchase_service._match_score(_scout_receipt(datetime(2026, 11, 16)), hat) is None
+    # The same receipt from before the hat was added is the pair the rule is
+    # not about — it still fits, so the date is what ruled the first one out.
+    assert purchase_service._match_score(_scout_receipt(datetime(2026, 8, 1)), hat) is not None
+
+
+@pytest.mark.parametrize("added", [
+    datetime(2026, 11, 17, 3, 0, tzinfo=timezone.utc),   # Nov 16, 19:00 Pacific
+    datetime(2026, 11, 15, 18, 0, tzinfo=timezone.utc),  # the day before, in UTC
+])
+async def test_a_day_of_time_zone_is_not_evidence(added):
+    """The order date is the receipt's calendar day; `created_at` is UTC."""
+    hat = _august_scout(created_at=added)
+
+    assert purchase_service._veto(_scout_receipt(datetime(2026, 11, 16)), hat) is None
+
+
+async def test_a_missing_date_rules_nothing_out():
+    assert purchase_service._veto(_scout_receipt(None), _august_scout()) is None
+    assert purchase_service._veto(
+        _scout_receipt(datetime(2026, 11, 16)), _august_scout(created_at=None),
+    ) is None
+
+
+async def test_an_unvouched_link_to_an_older_hat_is_suspect_by_date():
+    purchase = _scout_receipt(datetime(2026, 11, 16))
+    purchase.hat = _august_scout()
+    purchase.hat_id = 85
+
+    assert purchase_service.suspect_reason(purchase) == "date"
+    purchase.link_confirmed_at = datetime.now(timezone.utc)
+    assert purchase_service.suspect_reason(purchase) is None

@@ -92,8 +92,11 @@ def name_key(text: str | None) -> str:
 #: 78 of the 95 lines the matcher could not place — an "unmatched" list that
 #: was mostly cases buried the hat purchases actually waiting for a hat.
 ACCESSORY_PHRASES: tuple[str, ...] = (
-    "travel case", "gift card", "shipping protection", "sticker",
-    "lanyard", "keychain", "tote",
+    "travel case", "gift card", "shipping protection", "package protection",
+    "sticker", "lanyard", "keychain", "tote",
+    # melin's mLAB collabs sell gear, not only hats ("Voyager Folding Chair -
+    # Slate", melin x PARKIT, 2026-11). "chair" alone would catch a colorway.
+    "folding chair",
 )
 
 

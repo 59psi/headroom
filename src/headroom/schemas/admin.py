@@ -475,6 +475,8 @@ class SuspectReason(StrEnum):
 
     #: The receipt's model is not this hat's.
     model = "model"
+    #: The receipt is dated after the hat was already in the collection.
+    date = "date"
     #: The hat's construction (Hydro, Thermal…) contradicts the title's.
     construction = "construction"
     #: The hat names a series the receipt never mentions.
@@ -500,6 +502,9 @@ class LinkedHat(BaseModel):
     #: compares — so the page can name both values.
     size: str | None = None
     construction: str | None = None
+    #: When the hat was added — what a `date` suspect_reason compares the
+    #: receipt's order date against.
+    created_at: datetime | None = None
     photo_path: str | None = None
     thumb_path: str | None = None
 

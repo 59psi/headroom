@@ -20,6 +20,11 @@ const WHY: Record<SuspectReason, Why> = {
   model: (p, hat) => (p.model_name && hat.model_name
     ? `The receipt is for “${p.model_name}”, and this hat is “${hat.model_name}”.`
     : 'The receipt’s model is not this hat’s.'),
+  // `created_at` is a moment, not a typed-in day, so it is shown in the
+  // device's own zone (not `formatDateOnly`, which reads the UTC date part).
+  date: (p, hat) => (p.order_date && hat.created_at
+    ? `The receipt is dated ${formatDateOnly(p.order_date)}, after this hat was added on ${new Date(hat.created_at).toLocaleDateString()}.`
+    : 'The receipt is dated after this hat was added.'),
   construction: (_p, hat) =>
     `The hat is recorded as ${hat.construction ?? 'another construction'}, and the receipt names a different one.`,
   series: (_p, hat) => `“${hat.artist_series ?? 'Its series'}” is nowhere on the receipt.`,

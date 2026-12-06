@@ -6,6 +6,36 @@ All notable changes are documented here. This project follows
 
 ## [Unreleased]
 
+## [2.86.3] — 2026-12-05
+
+Purchase history: a better email prompt, and the matcher stops linking new
+receipts to hats you already had. No schema change, nothing to do on upgrade.
+
+### Fixed
+
+- **A receipt dated after a hat was added is no longer matched to it.** A
+  hat can't be in your collection before you ordered it, but the matcher
+  never looked at dates. A hat still waiting on its analysis has no colorway
+  on record, so nothing else ruled it out: a November order was proposed for
+  two hats added in August, and a re-bought colorway would land on the hat
+  you already had instead of the new one. A link like that which you have
+  not confirmed now shows under **To check** with both dates.
+- **The import preview now matches the way the import does.** It left out
+  each line's order date, so it could promise a match the import itself
+  would not make.
+- "Package protection" fee lines and melin gear like the PARKIT folding chair
+  are recognized as accessories, so they no longer wait under **Needs a hat**.
+
+### Changed
+
+- **The email-import prompt** (Settings → Data → Purchase history) asks for
+  melin bought anywhere — other shops, eBay, melin reCap — not only melin's
+  own receipts. It reads each order once, from its confirmation, because
+  shipping notices list the same items without prices and imported every hat
+  twice. It leaves out shipping-protection fees and cancelled or refunded
+  items, and gives each line its own printed price, so re-importing a
+  discounted order doesn't add it again.
+
 ## [2.86.2] — 2026-12-02
 
 Clearer iPhone setup for `https://headroom.local`. No schema change, nothing

@@ -58,8 +58,22 @@ function readItems(text: string): Record<string, unknown>[] {
  * notably `order_date`, not `purchased_at`. A prompt that names a field the
  * importer ignores fails silently: the import succeeds, the data is simply
  * absent, and nothing says so. `tests/test_purchase_prompt_parity.py` pins the field set.
+ *
+ * The rules come from running it against the owner's real mailbox (2026-12):
+ * hats from a surf shop and eBay are purchases too, so it asks for melin
+ * bought anywhere, not melin's own receipts; every melin receipt carries a
+ * "Shipping Protection" fee line, which "do not filter anything" would have
+ * imported as a purchase; and each order arrives as a confirmation plus two
+ * or three shipping notices, which list the same items without prices — a
+ * different dedupe key (`_units_to_add` keys on order_ref, title, PRICE,
+ * size), so a notice read as well as the confirmation imports every hat
+ * twice. The price rule exists for the same key: an export that spreads a
+ * discount and one that does not give one order two prices, and the second
+ * import adds it again.
  */
-const EMAIL_IMPORT_PROMPT = `Search my email for melin order confirmations and receipts.
+const EMAIL_IMPORT_PROMPT = `Search my email for every melin purchase: melin.com order confirmations,
+plus melin hats and accessories I bought from other shops, on eBay or on
+melin reCap.
 
 For every ORDER LINE — not every order — produce one JSON object. Return a
 single JSON object of this exact shape and nothing else. No explanation, no
@@ -73,16 +87,25 @@ Fields for each line:
   colorway    the colorway, when the receipt lists it separately from the name
   size        e.g. "Classic", "Small"
   quantity    whole number; a line reading "x 2" is quantity 2
-  price       per-unit price as a number, no currency symbol
+  price       per-unit price as a number, no currency symbol — the price
+              printed on that line, divided by the quantity if it is a total
   order_ref   the order number
   order_date  ISO 8601, e.g. "2026-03-14"
 
 Rules:
+- Read each order once, from its order confirmation or receipt. Shipping,
+  "out for delivery" and delivered emails repeat the same items; use one only
+  for an order with no confirmation in my mail.
 - One object per order line. Do not merge similar lines together, and do not
   deduplicate across orders — order_ref, price and size are what tell two
   genuinely separate purchases apart.
 - Include travel cases and accessories as their own lines. Do not filter
   anything out for looking like it isn't a hat.
+- Leave out charges that are not products: shipping, tax, tips, and shipping
+  or package protection.
+- Leave out items that were cancelled, or returned or refunded in full.
+- Do not spread an order-level discount (a code, a gift card) across the
+  lines; give each line's own printed price.
 - Never guess. If a field is not visible on the receipt, leave it out entirely
   rather than inventing a value. An omitted field is fine; a wrong one is not.
 - Output only the JSON.`;
