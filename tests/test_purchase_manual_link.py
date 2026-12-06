@@ -175,6 +175,58 @@ async def test_the_repair_cleans_old_tagged_colorways_and_their_copies(db_sessio
     assert await purchase_service.strip_sales_tag_colorways(db_session) == 0
 
 
+async def test_a_one_size_line_split_at_its_last_slash_is_rejoined_on_import(client):
+    """The owner's All Day Beanie receipt printed "Black / O/S"; an export
+    split it at the last slash, and "S" read as Small."""
+    rows = await _import(client, {
+        "item_title": "All Day Beanie - Black", "colorway": "Black / O", "size": "S",
+        "order_ref": "T3", "quantity": 1, "price": 0,
+    })
+    assert rows["T3"]["colorway"] == "Black"
+    assert rows["T3"]["size"] is None
+
+
+@pytest.mark.parametrize(("colorway", "size"), [
+    ("Navy", "S"),               # a real Small
+    ("Black / O", "Classic"),    # nothing was split off
+    ("Canopy / Khaki", "OSK"),   # a colorway with its own slash
+])
+async def test_only_that_exact_split_is_rejoined(colorway, size):
+    assert naming.rejoin_one_size(colorway, size) == (colorway, size)
+
+
+async def test_the_repair_rejoins_old_split_one_size_lines(db_session):
+    """Purchase 118 on the owner's shelf: colorway "Black / O", size Small,
+    and the link had copied "Black / O" onto the beanie (hat 234)."""
+    beanie = Hat(condition="new", size="classic", style="destination",
+                 model_name="Destination Thermal", colorway="Black / O")
+    small_cap = Hat(condition="new", size="small", style="trenches", model_name="Trenches Hydro",
+                    colorway="Navy")
+    db_session.add_all([beanie, small_cap])
+    await db_session.flush()
+    split = Purchase(
+        item_title="All Day Beanie - Black", model_name="All Day Beanie", colorway="Black / O",
+        size="small", quantity=1, price=0.0, hat_id=beanie.id,
+        match_writes=json.dumps({"colorway": "Black / O", "purchase_price": 0.0}),
+    )
+    real_small = Purchase(
+        item_title="Trenches Hydro - Navy", model_name="Trenches Hydro", colorway="Navy",
+        size="small", quantity=1, hat_id=small_cap.id,
+    )
+    db_session.add_all([split, real_small])
+    await db_session.commit()
+
+    assert await purchase_service.rejoin_one_size_colorways(db_session) == 1
+
+    for row in (split, real_small, beanie, small_cap):
+        await db_session.refresh(row)
+    assert (split.colorway, split.size) == ("Black", None)
+    assert beanie.colorway == "Black"
+    assert json.loads(split.match_writes) == {"colorway": "Black", "purchase_price": 0.0}
+    assert (real_small.colorway, real_small.size, small_cap.colorway) == ("Navy", "small", "Navy")
+    assert await purchase_service.rejoin_one_size_colorways(db_session) == 0
+
+
 async def test_a_resellers_cl_size_reads_as_classic():
     assert naming.normalize_size("CL") == "classic"
 

@@ -408,6 +408,19 @@ async def test_dry_run_flags_accessories(client, db_session):
     assert body["would_match"] == 1
 
 
+@pytest.mark.parametrize(("title", "accessory"), [
+    ("Free returns + package protection", True),  # a surf shop's fee line, 2026-11
+    ("Voyager Folding Chair - Slate", True),      # melin x PARKIT gear, 2026-11
+    ("Trenches Icon Hydro - Chairlift", False),   # "chair" alone would take a colorway
+])
+async def test_fee_and_gear_lines_read_as_accessories(title, accessory):
+    """`is_accessory` keeps a line out of "Needs a hat"; a fee or a chair
+    that read as a hat sat there waiting for a hat that will never exist."""
+    from headroom.services import naming
+
+    assert naming.is_accessory(title) is accessory
+
+
 async def test_dry_run_match_endpoint_leaves_links_alone(client, db_session):
     hat_id = await _hat_with(client, db_session, size="classic", model="A-Game Hydro")
     # Import with a model the hat doesn't have yet, so nothing matches...

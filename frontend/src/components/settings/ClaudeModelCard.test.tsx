@@ -634,12 +634,15 @@ describe('ClaudeModelCard — while its list loads', () => {
 });
 
 describe('ClaudeModelCard — help', () => {
-  it('does not sell Haiku on speed — it measured no faster than the default here', async () => {
+  it('offers Haiku on price, never on speed — Haiku 4.5 measured no faster than the default here', async () => {
+    // Haiku 5.5 caches this prompt at a twentieth of Sonnet's price per
+    // token, so price is a true reason to pick it; speed was never shown.
     vi.mocked(settingsApi.getModel).mockResolvedValue(SONNET);
     await renderCard();
     const help = screen.getByText(/^Change it for/);
-    expect(help).not.toHaveTextContent(/Haiku/);
+    expect(help).toHaveTextContent(/lowest price \(Haiku\)/);
     expect(help).not.toHaveTextContent(/speed \(/);
+    expect(help).not.toHaveTextContent(/faster \(Haiku\)|speed \(Haiku\)/);
   });
 });
 

@@ -6,6 +6,63 @@ All notable changes are documented here. This project follows
 
 ## [Unreleased]
 
+## [2.86.3] — 2026-12-05
+
+Purchase history: a better email prompt, and the matcher stops linking new
+receipts to hats you already had. The Claude model list is current, and so
+are the dependencies. No schema change, nothing to do on upgrade.
+
+### Fixed
+
+- **A receipt dated after a hat was added is no longer matched to it.** A
+  hat can't be in your collection before you ordered it, but the matcher
+  never looked at dates. A hat still waiting on its analysis has no colorway
+  on record, so nothing else ruled it out: a November order was proposed for
+  two hats added in August, and a re-bought colorway would land on the hat
+  you already had instead of the new one. A link like that which you have
+  not confirmed now shows under **To check** with both dates.
+- **The import preview now matches the way the import does.** It left out
+  each line's order date, so it could promise a match the import itself
+  would not make.
+- "Package protection" fee lines and melin gear like the PARKIT folding chair
+  are recognized as accessories, so they no longer wait under **Needs a hat**.
+- **Beanie receipts printed "Black / O/S" no longer turn into colorway
+  "Black / O" in size Small.** An export split the line at its last slash.
+  Imports now put it back together, and a one-time repair at startup fixes
+  receipts and hats that already have it.
+
+### Changed
+
+- **The email-import prompt** (Settings → Data → Purchase history) asks for
+  every melin purchase — caps, beanies, visors, kids' hats, travel cases and
+  gear, from melin.com, other shops, eBay or melin reCap — not only melin's
+  own receipts. It reads each order once, from its confirmation, because
+  shipping notices list the same items without prices and imported every hat
+  twice. It explains how melin prints colorway and size together, including
+  sizes like "O/S" and "OSK". It keeps free items, leaves out
+  shipping-protection fees and cancelled or refunded items, and gives each
+  line its own printed price, so re-importing a discounted order doesn't add
+  it again.
+
+- **Claude models** (Settings → Analysis → Claude model): **Claude Fable 5.2**
+  replaces Fable 5.1 as the most capable choice, at a lower price per token.
+  **Claude Haiku 5.5** replaces Haiku 4.5 as the cheapest, at a tenth of its
+  price per token. Unlike Haiku 4.5 it can cache the analysis prompt, so it
+  is the cheapest per hat as well. Fable 5.1 and Haiku 4.5 move to the
+  previous generation, and Claude Sonnet 4.5, which Anthropic retired on
+  November 30, is marked retired. Sonnet 5.5 stays the default.
+
+### Dependencies
+
+Everything published at least 7 days ago, as before:
+
+- **Python:** cryptography 51.0.1, httpx 0.29.0, uvicorn 0.55.0,
+  platformdirs 4.14.9, tifffile 2026.11.26. uvicorn now logs each request
+  path exactly as the client sent it, and share links stay hidden in that
+  log however the path is written.
+- **Frontend:** vite 8.4.0, vitest 5.1.2, @types/node 26.6.11,
+  @types/react 19.3.3.
+
 ## [2.86.2] — 2026-12-02
 
 Clearer iPhone setup for `https://headroom.local`. No schema change, nothing

@@ -6,9 +6,9 @@ module, which put half the admin schemas here and half there.
 
 from datetime import datetime
 from enum import StrEnum
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator
 
 from headroom.schemas.common import Colorway, Money, api_key_text, clean_text
 from headroom.schemas.hat import AnalysisStage, AnalysisStatus
@@ -372,6 +372,14 @@ class PurchaseLine(BaseModel):
         all 341 units again on top of the 294 already there."""
         return v.lstrip("#").strip() or None if v else v
 
+    @model_validator(mode="after")
+    def _one_size_split_at_its_last_slash(self) -> Self:
+        """"Black / O/S" exported as colorway "Black / O" + size "S" is put
+        back together here, before the dedupe key or the matcher reads either
+        (`naming.rejoin_one_size`) — "S" would otherwise mean Small."""
+        self.colorway, self.size = naming.rejoin_one_size(self.colorway, self.size)
+        return self
+
 
 class PurchaseImport(BaseModel):
     items: list[PurchaseLine] = Field(max_length=MAX_IMPORT_LINES)
@@ -475,6 +483,8 @@ class SuspectReason(StrEnum):
 
     #: The receipt's model is not this hat's.
     model = "model"
+    #: The receipt is dated after the hat was already in the collection.
+    date = "date"
     #: The hat's construction (Hydro, Thermal…) contradicts the title's.
     construction = "construction"
     #: The hat names a series the receipt never mentions.
@@ -500,6 +510,9 @@ class LinkedHat(BaseModel):
     #: compares — so the page can name both values.
     size: str | None = None
     construction: str | None = None
+    #: When the hat was added — what a `date` suspect_reason compares the
+    #: receipt's order date against.
+    created_at: datetime | None = None
     photo_path: str | None = None
     thumb_path: str | None = None
 

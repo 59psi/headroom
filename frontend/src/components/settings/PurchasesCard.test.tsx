@@ -247,7 +247,8 @@ describe('PurchasesCard', () => {
 
 const HAT_7 = {
   id: 7, display_id: 'A-001-01', model_name: 'Trenches Hydro', artist_series: 'Have More Fun',
-  colorway: null, size: 'small', construction: 'HYDRO', photo_path: null, thumb_path: null,
+  colorway: null, size: 'small', construction: 'HYDRO', created_at: null,
+  photo_path: null, thumb_path: null,
 };
 const BASE = { link_confirmed_at: null, suspect: false, suspect_reason: null, accessory: false, hat: null };
 const LINKED = [

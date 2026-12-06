@@ -30,6 +30,7 @@ width, accents AND punctuation the same way now.
 from __future__ import annotations
 
 import functools
+import re
 import unicodedata
 
 #: Spaced separators, tried in this order. A bare `-` is never one: `A-Game`
@@ -92,8 +93,11 @@ def name_key(text: str | None) -> str:
 #: 78 of the 95 lines the matcher could not place — an "unmatched" list that
 #: was mostly cases buried the hat purchases actually waiting for a hat.
 ACCESSORY_PHRASES: tuple[str, ...] = (
-    "travel case", "gift card", "shipping protection", "sticker",
-    "lanyard", "keychain", "tote",
+    "travel case", "gift card", "shipping protection", "package protection",
+    "sticker", "lanyard", "keychain", "tote",
+    # melin's mLAB collabs sell gear, not only hats ("Voyager Folding Chair -
+    # Slate", melin x PARKIT, 2026-11). "chair" alone would catch a colorway.
+    "folding chair",
 )
 
 
@@ -263,8 +267,30 @@ _SIZE_ALIASES: dict[str, str] = {
     "x_large": "x_large",
     "xl": "x_large",
     "extralarge": "x_large",
-    "onesize": None,         # travel cases and accessories, not a hat size
+    # Not hat sizes: travel cases, beanies ("O/S", melin's "OSM") and kids'
+    # hats ("OSK"). Listed so the intent is on record; any unknown spelling is
+    # None too.
+    "onesize": None,
+    "o/s": None,
+    "os": None,
+    "osm": None,
+    "osk": None,
 }
+
+
+#: A one-size line split at its LAST slash. melin prints a beanie or a case as
+#: "Black / O/S", and an export that split colorway from size on the final
+#: "/" handed the importer colorway "Black / O" and size "S" — which
+#: `normalize_size` read as Small, and a link then copied "Black / O" onto the
+#: owner's beanie.
+_ONE_SIZE_TAIL = re.compile(r"\s*/\s*O\s*$", re.IGNORECASE)
+
+
+def rejoin_one_size(colorway: str | None, size: str | None) -> tuple[str | None, str | None]:
+    """`("Black / O", "S")` → `("Black", "O/S")`; any other pair unchanged."""
+    if colorway and size and size.strip().upper() == "S" and _ONE_SIZE_TAIL.search(colorway):
+        return _ONE_SIZE_TAIL.sub("", colorway).strip() or None, "O/S"
+    return colorway, size
 
 
 def normalize_size(raw: str | None) -> str | None:

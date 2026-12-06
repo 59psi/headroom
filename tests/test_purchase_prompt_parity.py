@@ -122,3 +122,34 @@ async def test_the_prompt_preserves_what_dedupe_depends_on():
     for field in ("order_ref", "price", "size"):
         assert field in prompt, field
     assert re.search(r"do not merge|not merge", prompt, re.I), prompt
+
+
+async def test_the_prompt_keeps_fees_and_repeat_notices_out():
+    """From running it against the owner's mailbox (2026-12). Every melin
+    receipt carries a "Shipping Protection" line, which "do not filter
+    anything out" imports as a purchase; and each order also arrives as two or
+    three shipping notices listing the same items WITHOUT prices — a different
+    dedupe key, so an assistant that reads them too imports every hat twice.
+    And the hats came from a surf shop and eBay as well as melin.com."""
+    prompt = _prompt_text()
+    assert re.search(r"Leave out charges[^.]*protection", prompt, re.I | re.S), prompt
+    assert re.search(r"Read each order once", prompt, re.I), prompt
+    assert re.search(r"other shops", prompt) and "eBay" in prompt, prompt
+
+
+async def test_the_prompt_covers_beanies_kids_and_free_lines():
+    """Beanies and kids' hats are purchases too, and their sizes are where an
+    export went wrong: "Black / O/S" split at the last slash became colorway
+    "Black / O" + size "S" (read as Small). A $0.00 travel case is a real
+    item on a real order."""
+    prompt = _prompt_text()
+    assert "beanies" in prompt and "kids' hats" in prompt, prompt
+    assert '"Black / O/S" is colorway "Black", size "O/S"' in prompt, prompt
+    assert re.search(r"0 for a free item", prompt), prompt
+
+
+async def test_the_prompt_fixes_which_price_a_discounted_order_gets():
+    """The dedupe key includes the price: one export that spreads a discount
+    across the lines and one that does not give the same order two prices,
+    and the second import adds it all again."""
+    assert re.search(r"Do not spread an order-level discount", _prompt_text()), _prompt_text()

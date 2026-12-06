@@ -35,7 +35,8 @@ const BASE = {
 };
 const HAT_76 = {
   id: 76, display_id: 'A-030-02', model_name: 'Trenches Icon Hydro', artist_series: 'Have More Fun',
-  colorway: 'Misty Trails', size: 'small', construction: 'HYDRO', photo_path: null, thumb_path: null,
+  colorway: 'Misty Trails', size: 'small', construction: 'HYDRO', created_at: null,
+  photo_path: null, thumb_path: null,
 };
 const RECEIPT: PurchaseRead = {
   ...BASE, id: 21, order_ref: '2124958', order_date: '2026-09-09T00:00:00Z',
@@ -109,6 +110,25 @@ describe('HatPurchasePanel', () => {
     renderWithProviders(<HatPurchasePanel hat={hatFixture({ id: 76, artist_series: 'Have More Fun' })} />);
     expect(await screen.findByText(/The receipt says .*classic.*, and the hat says .*small/i)).toBeInTheDocument();
     expect(screen.queryByText(/nowhere on the receipt/)).toBeNull();
+  });
+
+  it('says so when the receipt is dated after the hat was added', async () => {
+    // 2026-12-05: November receipts had been proposed for hats added in
+    // August. Both dates are named, so the owner can see the rule's reason.
+    route({
+      '/purchases/for-hat/76': {
+        linked: [{
+          ...RECEIPT, order_date: '2026-11-16T00:00:00Z', hat_id: 76,
+          hat: { ...HAT_76, created_at: '2026-08-17T04:48:11Z' }, suspect: true, suspect_reason: 'date',
+        }],
+        options: [],
+      },
+    });
+    renderWithProviders(<HatPurchasePanel hat={hatFixture({ id: 76 })} />);
+    const day = new Date(2026, 10, 16).toLocaleDateString();
+    expect(await screen.findByText(
+      new RegExp(`The receipt is dated ${day.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}, after this hat was added on `),
+    )).toBeInTheDocument();
   });
 
   it('keeps a suspect link you vouch for', async () => {

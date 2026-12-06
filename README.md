@@ -33,9 +33,10 @@ result, and three independent price signals per hat.
 
 **🧠 Identify**
 - **Claude Vision analysis** — brand, specific model, colorway, tiered colors
-  with hex, design notes. One tool-use call per photo; the ~2.5k-token prompt
+  with hex, design notes. One tool-use call per photo; the ~4k-token prompt
   is cached on models whose minimum cacheable prefix is below that (Sonnet 5.5,
-  Opus 5.5, Sonnet 5, Opus 5, Opus 4.8, Fable) — not on Haiku 4.5 or Opus 4.6.
+  Opus 5.5, Haiku 5.5, Fable, Sonnet 5, Opus 5, Opus 4.8, Opus 4.7) — not on
+  Haiku 4.5 or Opus 4.6.
   Each analysis logs
   `cache_read=`/`cache_write=` token counts.
   Retail price is **looked up**, not guessed: a table of melin's real list

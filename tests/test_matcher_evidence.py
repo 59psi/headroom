@@ -23,6 +23,8 @@ $79 was provable.
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 import pytest
 from sqlalchemy import select
 
@@ -335,3 +337,43 @@ async def test_the_preview_names_every_field_that_agreed(client, db_session):
 
     assert preview["would_match"] == 1, preview
     assert preview["proposals"][0]["matched_on"] == ["model", "colorway", "size"]
+
+
+# --------------------------------------------------------------------------
+# A receipt dated after its hat was added. (Mutation: `_ordered_after_added`
+# returns False — the first preview proposes both hats.)
+# --------------------------------------------------------------------------
+
+
+async def test_an_import_does_not_link_a_receipt_to_a_hat_added_before_the_order(client, db_session):
+    """2026-12-05, the owner's November orders against his shelf: the preview
+    proposed a Nov 16 "Brown Houndstooth" Scout Thermal receipt ×2 for two
+    grey Trenches Thermals added Aug 17, which no other rule could see while
+    their analysis was queued. Through the real import route, both ways."""
+    older = []
+    for _ in range(2):
+        hat_id = await _hat(client, db_session, model="Trenches Thermal", artist_series="Scout")
+        row = await db_session.get(Hat, hat_id)
+        row.created_at = datetime(2026, 8, 17, 4, 48, tzinfo=timezone.utc)
+        older.append(hat_id)
+    await db_session.commit()
+
+    line = {
+        "item_title": "Trenches Icon Scout Thermal - Brown Houndstooth",
+        "colorway": "Brown Houndstooth", "size": "Classic", "quantity": 2, "price": 99.0,
+        "order_ref": "2204311",
+    }
+    preview = (await client.post(
+        "/api/admin/purchases/import?dry_run=true",
+        json={"items": [{**line, "order_date": "2026-11-16"}]},
+    )).json()
+    assert preview["would_match"] == 0, preview["proposals"]
+
+    # The same line dated before those hats were added is a match — so it is
+    # the date, not the model or the series, that kept it off them.
+    preview = (await client.post(
+        "/api/admin/purchases/import?dry_run=true",
+        json={"items": [{**line, "order_date": "2026-08-01"}]},
+    )).json()
+    assert preview["would_match"] == 2, preview
+    assert {p["hat_id"] for p in preview["proposals"]} == set(older)

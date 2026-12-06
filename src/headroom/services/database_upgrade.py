@@ -97,6 +97,10 @@ ONE_TIME_REPAIRS: tuple[tuple[str, Callable[[AsyncSession], Awaitable[int]], str
     # colorway before 2.85.1, and copied onto hats by their links.
     ("sales_tag_colorways_v1", lambda db: purchase_service.strip_sales_tag_colorways(db),
      "Took a seller's sales tag off %d purchase colorway(s)"),
+    # "Black / O/S" exported as colorway "Black / O" + size "S" (= Small),
+    # and copied onto a beanie by its link. Imports rejoin it since 2.86.3.
+    ("one_size_colorways_v1", lambda db: purchase_service.rejoin_one_size_colorways(db),
+     "Rejoined %d one-size receipt line(s) split at their last slash"),
 )
 
 

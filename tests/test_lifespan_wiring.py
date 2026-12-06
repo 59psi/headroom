@@ -71,6 +71,7 @@ ONE_TIME_FLAGS = (
     "color_names_normalized_v1",
     "vocabulary_merged_v2",
     "sales_tag_colorways_v1",
+    "one_size_colorways_v1",
 )
 
 _SESSION_ID = "boot-test-session"

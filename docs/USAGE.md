@@ -147,16 +147,21 @@ drops). After that, the Edit Hat form autocompletes both the model name and
 the colorway ("Heather Ocean", "Sand Camo", …).
 
 **Purchase history** (Settings → Data → Purchase history) stores order line
-items from your Melin emails; matched purchases automatically set a hat's
-colorway and its **cost basis** — the price you actually paid, plus the
-order date. Nothing in the app can read your mailbox, so the card ships a
-prompt: **Copy prompt**, paste it into an AI assistant with access to your
-email, and it hands back the JSON the importer reads. **Import JSON…** then
+items from your melin order emails — melin.com, other shops, eBay, melin
+reCap; matched purchases automatically set a hat's colorway and its **cost
+basis** — the price on the receipt line, plus the order date. Nothing in the
+app can read your mailbox, so the card ships a prompt: **Copy prompt**, paste
+it into an AI assistant with access to your email, and it hands back the JSON
+the importer reads — one entry per order line, each order read once from its
+confirmation (shipping notices repeat it), with fees like shipping
+protection and cancelled or refunded items left out. **Import JSON…** then
 shows a preview — how many lines are new, how many would match a hat, and
 how many of the *already-imported* backlog would match too — before **Import
 N and match** writes anything. Matching links a purchase to a hat when the
 model names agree, nothing on record contradicts the receipt (a different
-size or colorway, or a series the receipt never mentions), and the choice is
+size or colorway, a series the receipt never mentions, or a receipt dated
+after the hat was added — that one is a later purchase still waiting to be
+photographed), and the choice is
 not a coin toss, on a best-overall assignment rather than first-come. When a
 receipt fits two hats that read differently on record, it is left for you
 rather than guessed. Re-run it any time after editing hats, and the *Prices
