@@ -20,7 +20,7 @@ dependencies = [
     # client holds exactly one credential. `claude_analysis` sends none of the
     # removed parameters, and `tests/test_claude_call_shape.py` runs the real
     # SDK against canned responses, so a wire change shows up there first.
-    "anthropic>=2.0",
+    "anthropic>=2.16.0",
     # Declared, not inherited. `ebay_service`, `google_vision` and
     # `melin_recap` all `import httpx` directly, but it was only ever present
     # as a transitive of `anthropic` — so the day anthropic stops depending on
