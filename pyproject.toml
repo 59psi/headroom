@@ -2,7 +2,7 @@
 license = "AGPL-3.0-or-later"
 license-files = ["LICENSE"]
 name = "headroom"
-version = "2.87.0"
+version = "2.87.1"
 description = "Headroom — AI-powered hat collection tracker"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -20,7 +20,7 @@ dependencies = [
     # client holds exactly one credential. `claude_analysis` sends none of the
     # removed parameters, and `tests/test_claude_call_shape.py` runs the real
     # SDK against canned responses, so a wire change shows up there first.
-    "anthropic>=2.0",
+    "anthropic>=2.16.0",
     # Declared, not inherited. `ebay_service`, `google_vision` and
     # `melin_recap` all `import httpx` directly, but it was only ever present
     # as a transitive of `anthropic` — so the day anthropic stops depending on
@@ -46,7 +46,7 @@ dependencies = [
     # `model_name` with no `protected_namespaces=()` opt-out
     # (`tests/test_route_layer.py::test_no_schema_trips_pydantics_protected_namespace`).
     "pydantic>=2.14.4",
-    "rembg[cpu]>=2.0.85",
+    "rembg[cpu]>=2.0.88",
     "onnxruntime",
     "argon2-cffi>=25.1.0",
     "webauthn>=3.0.1",
