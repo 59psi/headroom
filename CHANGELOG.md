@@ -6,6 +6,19 @@ All notable changes are documented here. This project follows
 
 ## [Unreleased]
 
+## [2.87.1] — 2026-12-08
+
+Dependency updates, all published at least 7 days ago. Nothing to do on
+upgrade.
+
+### Dependencies
+
+- Python: anthropic 2.16.0 (the app needs at least 2.16), httpx2 and
+  httpcore2 2.17.0, opentelemetry-api 1.45.3; rembg's minimum raised to
+  2.0.88, the version already installed. Dev: coverage 7.18.0.
+- Frontend (dev): oxlint 1.96.0.
+- Toolchain: uv 0.13.13 in the image, setup-uv 10.4.1 in CI.
+
 ## [2.87.0] — 2026-12-06
 
 Two features: a new hat's page offers the receipt it probably came from, and
