@@ -12,6 +12,7 @@ import { HatNotesCard } from '../components/hats/HatNotesCard';
 import { TagUrlRow } from '../components/common/TagUrlRow';
 import { PageHeader } from '../components/ui/PageHeader';
 import { Panel } from '../components/ui/Panel';
+import { Icon } from '../components/ui/Icon';
 import { StatusPill } from '../components/ui/StatusPill';
 import { Skeleton } from '../components/ui/Skeleton';
 import { useToast } from '../components/ui/Toast';
@@ -396,7 +397,7 @@ export function HatDetailPage() {
                       rest, so claiming to remove backgrounds and call Claude here
                       is a description of what the *worker* does afterwards. The
                       Analyzing… badge covers that part. */}
-                  ↑ Uploading photo…
+                  <Icon name="upload" /> Uploading photo…
                 </div>
               )}
               <ErrorNote of={uploadMut} className="mt-2 mb-0" />
@@ -419,11 +420,7 @@ export function HatDetailPage() {
                         an emoji renders in whatever color font the device has
                         (or as a tofu box where it has none), the one element
                         on the page the stylesheet could not match. */}
-                    {!wearMut.isPending && (
-                      <svg className="hr-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M12 2C6.5 2 2 6 2 10c0 2 1 4 3 5v3h14v-3c2-1 3-3 3-5 0-4-4.5-8-10-8z" /><path d="M2 15h20" />
-                      </svg>
-                    )}
+                    {!wearMut.isPending && <Icon name="cap" />}
                     {wearMut.isPending ? 'Logging…' : 'Wearing this today'}
                   </button>
                 )}
@@ -441,7 +438,7 @@ export function HatDetailPage() {
                   className="btn btn-outline-secondary"
                   title="Correct the brand, model, construction, collection or colors"
                 >
-                  ✎ Edit
+                  <Icon name="edit" /> Edit
                 </Link>
                 {data.photo_path && (
                   <button
@@ -452,7 +449,8 @@ export function HatDetailPage() {
                     aria-describedby="hat-reanalyze-keeps"
                     title="Re-run analysis (Claude, or the fallback when no key is set)"
                   >
-                    {reanalyzeMut.isPending ? '↻ Analyzing…' : '↻ Reanalyze'}
+                    <Icon name="rotateRight" />
+                    {reanalyzeMut.isPending ? 'Analyzing…' : 'Reanalyze'}
                   </button>
                 )}
                 {/* Offered when there is something to cut from — the server's
@@ -468,9 +466,10 @@ export function HatDetailPage() {
                     disabled={recutMut.isPending || recutting || data.analysis_status === 'pending'}
                     title="Remove the background from the original photo"
                   >
+                    <Icon name="scissors" />
                     {recutMut.isPending || recutting
-                      ? '✂ Cutting out…'
-                      : data.photo_is_cutout ? '✂ Redo cutout' : '✂ Cut out background'}
+                      ? 'Cutting out…'
+                      : data.photo_is_cutout ? 'Redo cutout' : 'Cut out background'}
                   </button>
                 )}
               </div>
@@ -482,7 +481,7 @@ export function HatDetailPage() {
               {data.photo_path && !data.photo_is_cutout
                 && data.analysis_status !== 'pending' && !recutting && (
                 <p className="hr-hero-note" role="status">
-                  This photo still has its background — ✂ Cut out background removes it.
+                  This photo still has its background — Cut out background removes it.
                 </p>
               )}
 
@@ -537,7 +536,7 @@ export function HatDetailPage() {
                 <>
                   Configure your Anthropic API key in{' '}
                   <Link to="/settings?tab=analysis" className="hr-alert-link">Settings</Link>{' '}
-                  to enable AI brand, color and price detection.
+                  to identify brand, colors and price with Claude.
                 </>
               ) : keyKnown ? (
                 <>This hat was added before analysis could run. Tap Reanalyze to identify it.</>
@@ -600,7 +599,7 @@ export function HatDetailPage() {
               {data.style_descriptor && <div className="hr-id-style">{data.style_descriptor}</div>}
               {data.artist_series && (
                 <div className="hr-id-series" title="Signature collaboration / artist series">
-                  ✦ {data.artist_series}
+                  Series: {data.artist_series}
                 </div>
               )}
               {data.logo_detected && (
@@ -608,7 +607,6 @@ export function HatDetailPage() {
                   className="hr-id-logo"
                   title="A mark was actually visible in the photo — this is evidence, not an inference from shape or colorway"
                 >
-                  <span aria-hidden="true">◉</span>
                   <span>Logo: {data.logo_detected}</span>
                 </div>
               )}
@@ -635,7 +633,8 @@ export function HatDetailPage() {
                   disabled={ebayMut.isPending}
                   title="Refresh eBay comparable-listings prices"
                 >
-                  {ebayMut.isPending ? '↻ Refreshing…' : '↻ Refresh eBay'}
+                  <Icon name="rotateRight" />
+                  {ebayMut.isPending ? 'Refreshing…' : 'Refresh eBay'}
                 </button>
               )}
               footer={(data.ebay_search_url || data.resale_price_url) && (

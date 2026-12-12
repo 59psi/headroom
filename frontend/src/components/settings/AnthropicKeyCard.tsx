@@ -20,7 +20,7 @@ const ANTHROPIC: Omit<KeyProviderSpec, 'test'> = {
   envVar: 'HEADROOM_ANTHROPIC_API_KEY',
   required: true,
   featured: true,
-  description: 'Required for AI hat analysis: brand, model, colors and price.',
+  description: 'Required for Claude hat analysis: brand, model, colors and price.',
   // The link is here as well as in the help because this is the moment it is
   // needed — someone looking at an empty key field is about to go and get one.
   noKeyText: <>No key configured. Get one at {CONSOLE_LINK}.</>,

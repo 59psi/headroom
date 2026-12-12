@@ -1,3 +1,4 @@
+import { Icon } from '../ui/Icon';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ErrorNote } from '../common/ErrorNote';
@@ -284,10 +285,10 @@ export function KeyCard({ provider }: { provider: KeyProviderSpec }) {
 
         {testResult && (
           testResult.ok ? (
-            <p className="hr-an-result is-ok" role="status">✓ {testResult.detail}</p>
+            <p className="hr-an-result is-ok" role="status"><Icon name="check" /> {testResult.detail}</p>
           ) : (
             <div className="alert alert-danger small mt-3 mb-0" role="status">
-              ✗ {testResult.detail}
+              <Icon name="x" /> {testResult.detail}
             </div>
           )
         )}

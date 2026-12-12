@@ -1,3 +1,4 @@
+import { Icon } from '../components/ui/Icon';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { findDuplicates } from '../api/search';
@@ -70,7 +71,7 @@ export function DuplicatesPage() {
 
       {groups.length === 0 ? (
         <div className="hr-cp-empty">
-          <div className="hr-cp-empty-icon" aria-hidden="true">✓</div>
+          <div className="hr-cp-empty-icon" aria-hidden="true"><Icon name="check" /></div>
           <div className="hr-cp-empty-title">No duplicates found</div>
           <p className="mb-0">
             Every hat with an identified model looks distinct. Hats that

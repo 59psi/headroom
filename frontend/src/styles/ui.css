@@ -51,9 +51,9 @@
 .hr-page-head-back {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
   min-height: 32px;
-  margin-bottom: 0.1rem;
+  margin-bottom: 0.125rem;
   font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-muted);
@@ -92,7 +92,7 @@
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 0.15rem 0.65rem;
+  gap: 0.125rem 0.75rem;
   min-width: 0;
 }
 
@@ -129,10 +129,10 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.35rem 0.6rem;
+  gap: 0.25rem 0.5rem;
   width: 0;
   min-width: 100%;
-  margin: 0.35rem 0 0;
+  margin: 0.25rem 0 0;
   font-size: var(--fs-sm);
   color: var(--text-secondary);
 }
@@ -160,10 +160,10 @@
 /* ----- Panel ------------------------------------------------------- */
 .hr-panel { margin-bottom: 1rem; }
 
-.hr-panel > .card-body { padding: 1.1rem 1.1rem 1.15rem; }
+.hr-panel > .card-body { padding: 1rem 1rem 1.25rem; }
 
 @media (min-width: 768px) {
-  .hr-panel > .card-body { padding: 1.35rem 1.5rem 1.4rem; }
+  .hr-panel > .card-body { padding: 1.25rem 1.5rem 1.5rem; }
 }
 
 .hr-panel-head {
@@ -179,7 +179,7 @@
 .hr-panel-title.card-title { margin-bottom: 0; }
 
 .hr-panel-desc {
-  margin: 0.35rem 0 0;
+  margin: 0.25rem 0 0;
   /* Aligns under the title's text, past the accent bar. */
   padding-left: calc(3px + 0.6rem);
   font-size: var(--fs-sm);
@@ -197,7 +197,7 @@
 }
 
 .hr-panel-help {
-  margin-top: 0.6rem;
+  margin-top: 0.5rem;
   padding-left: calc(3px + 0.6rem);
   font-size: var(--fs-sm);
   color: var(--text-secondary);
@@ -206,12 +206,12 @@
 .hr-panel-help > summary {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.25rem;
   min-height: 32px;
   cursor: pointer;
   list-style: none;
   color: var(--text-muted);
-  font-weight: 550;
+  font-weight: 500;
   border-radius: var(--radius-xs);
   transition: color var(--dur-fast) ease;
 }
@@ -245,8 +245,8 @@
 }
 
 .hr-panel-help-body {
-  margin-top: 0.4rem;
-  padding: 0.75rem 0.9rem;
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
   border-left: 2px solid rgb(var(--neon-cyan-rgb) / 0.35);
   background: var(--surface-inset);
   border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
@@ -265,7 +265,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem 0.75rem;
-  margin-top: 1.1rem;
+  margin-top: 1rem;
   padding-top: 1rem;
   border-top: 1px solid var(--border-soft);
 }
@@ -278,13 +278,11 @@
   background: var(--border-soft);
 }
 
-/* Small uppercase group label inside a panel ("Danger zone", "Advanced"). */
+/* Small group label inside a panel ("Danger zone", "Advanced"). */
 .hr-eyebrow {
   display: block;
   font-size: var(--fs-2xs);
-  font-weight: 650;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-muted);
   margin-bottom: 0.5rem;
 }
@@ -293,9 +291,9 @@
 .hr-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
   min-height: 26px;
-  padding: 0.15rem 0.65rem 0.15rem 0.55rem;
+  padding: 0.125rem 0.75rem 0.125rem 0.5rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--surface-raised);
@@ -365,8 +363,8 @@
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  padding: 0.7rem 0.6rem 0.7rem 0.85rem;
+  gap: 0.75rem;
+  padding: 0.75rem 0.5rem 0.75rem 0.75rem;
   border-radius: var(--radius-sm);
   background: rgb(var(--bg-card-rgb) / 0.94);
   backdrop-filter: blur(12px);
@@ -391,7 +389,7 @@
   height: 1.4rem;
   border-radius: 50%;
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-on-neon);
   background: var(--neon-cyan);
 }
@@ -408,19 +406,19 @@
   border: 0;
   background: transparent;
   color: var(--neon-cyan);
-  font-weight: 650;
+  font-weight: 600;
   font-size: var(--fs-sm);
   border-radius: var(--radius-xs);
   cursor: pointer;
 }
 
-.hr-toast-action { padding: 0 0.6rem; }
+.hr-toast-action { padding: 0 0.5rem; }
 .hr-toast-action:hover { background: rgb(var(--neon-cyan-rgb) / 0.1); }
 
 .hr-toast-close {
   width: 36px;
   color: var(--text-muted);
-  font-size: 1.25rem;
+  font-size: 1rem;
   line-height: 1;
 }
 
@@ -449,7 +447,7 @@
 .hr-dialog-body > :last-child { margin-bottom: 0; }
 
 /* ----- Skeleton ----------------------------------------------------- */
-.hr-skeleton-wrap { display: flex; flex-direction: column; gap: 0.55rem; }
+.hr-skeleton-wrap { display: flex; flex-direction: column; gap: 0.5rem; }
 
 .hr-skeleton {
   display: block;
@@ -468,7 +466,7 @@
 .hr-save-state {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.25rem;
   min-height: 1.2rem;
   font-size: var(--fs-xs);
   font-weight: 600;
@@ -479,7 +477,13 @@
 .hr-save-state:empty { opacity: 0; }
 
 .hr-save-state.is-ok { color: var(--tint-green); }
-.hr-save-state.is-ok::before { content: '✓'; }
+.hr-save-state.is-ok::before {
+  content: '';
+  width: 1.15em;
+  height: 1.15em;
+  background: currentColor;
+  mask: var(--icon-check) center / contain no-repeat;
+}
 .hr-save-state.is-busy { color: var(--tint-purple); }
 .hr-save-state.is-busy::before {
   content: '';
@@ -503,9 +507,9 @@
 
 .hr-switch-row.is-disabled { opacity: 0.55; }
 
-.hr-switch-text { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.hr-switch-text { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; }
 
-.hr-switch-label { font-weight: 550; color: var(--text); cursor: pointer; }
+.hr-switch-label { font-weight: 500; color: var(--text); cursor: pointer; }
 .hr-switch-row.is-disabled .hr-switch-label { cursor: not-allowed; }
 
 .hr-switch-hint { font-size: var(--fs-sm); color: var(--text-secondary); line-height: 1.45; }
@@ -601,17 +605,17 @@
 .hr-seg.is-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.5rem;
 }
 
 .hr-seg-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.3rem;
+  gap: 0.25rem;
   min-width: 0;
   min-height: 36px;
-  padding: 0.35rem 0.8rem;
+  padding: 0.25rem 0.75rem;
   border: 0;
   border-radius: var(--radius-xs);
   background: transparent;
@@ -632,7 +636,7 @@
    gives, so "Daily wear" and its count still fit. From a tablet up there is
    room for the full padding. */
 @media (max-width: 767.98px) {
-  .hr-seg.is-fill .hr-seg-btn { padding-left: 0.4rem; padding-right: 0.4rem; }
+  .hr-seg.is-fill .hr-seg-btn { padding-left: 0.5rem; padding-right: 0.5rem; }
 }
 
 /* Glyph-only options (list / gallery): square-ish, the glyph centered, and
@@ -645,7 +649,7 @@
 .hr-seg.is-icons .hr-seg-btn {
   min-width: 40px;
   min-height: 28px;
-  padding: 0 0.6rem;
+  padding: 0 0.5rem;
 }
 
 /* The BUTTON is the target, so the button itself is 44px under a fingertip.
@@ -674,7 +678,7 @@
 }
 
 .hr-seg.is-chips .hr-seg-btn {
-  padding: 0.3rem 0.85rem;
+  padding: 0.25rem 0.75rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   background: var(--surface-raised);
@@ -707,7 +711,7 @@
    the option it belongs to. */
 .hr-seg-count {
   min-width: 1.25rem;
-  padding: 0 0.3rem;
+  padding: 0 0.25rem;
   border-radius: var(--radius-pill);
   background: var(--surface-raised);
   font-family: var(--font-mono);
@@ -750,7 +754,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   min-height: 44px;
-  padding: 0.35rem 0;
+  padding: 0.25rem 0;
   border-top: 1px solid var(--border-soft);
   font-size: var(--fs-sm);
 }
@@ -760,7 +764,7 @@
 .hr-row-title {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.5rem;
   min-width: 0;
 }
 
@@ -776,7 +780,7 @@
 .hr-row-aside {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
   flex: none;
 }
 
@@ -813,7 +817,7 @@
 .hr-setting-row {
   display: grid;
   gap: 0.5rem 1.5rem;
-  padding: 0.85rem 0;
+  padding: 0.75rem 0;
   border-top: 1px solid var(--border-soft);
 }
 
@@ -827,15 +831,15 @@
   }
 }
 
-.hr-setting-text { display: flex; flex-direction: column; gap: 0.2rem; }
+.hr-setting-text { display: flex; flex-direction: column; gap: 0.25rem; }
 
-.hr-setting-label { font-weight: 550; color: var(--text); font-size: var(--fs-md); }
+.hr-setting-label { font-weight: 500; color: var(--text); font-size: var(--fs-md); }
 
 .hr-setting-hint { font-size: var(--fs-sm); color: var(--text-secondary); line-height: 1.45; }
 
 .hr-setting-control { min-width: 0; }
 
-.hr-setting-trailing { margin-top: 0.35rem; }
+.hr-setting-trailing { margin-top: 0.25rem; }
 
 /* An input with its button attached on the right: "key [Save]". Stacks
    nothing — the button shrinks to its label and the field takes the rest. */
@@ -856,6 +860,7 @@
   width: 1.15em;
   height: 1.15em;
   flex: none;
+  vertical-align: -0.2em; /* sits on the text line where it is not in a flex row */
 }
 
 /* `ui/CopyButton`. Wide enough for "Copied", so the label change does not
@@ -883,7 +888,7 @@
 .hr-metric-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 
 /* ----- Settings shell ----------------------------------------------- */
@@ -904,7 +909,7 @@
     top: var(--safe-top);
     z-index: 20;
     margin: 0 -20px 1rem;
-    padding: 0.55rem 20px;
+    padding: 0.5rem 20px;
     background: rgb(var(--bg-deep-rgb) / 0.82);
     backdrop-filter: blur(14px) saturate(140%);
     -webkit-backdrop-filter: blur(14px) saturate(140%);
@@ -941,7 +946,7 @@
 }
 
 .hr-settings-search .form-control {
-  padding-left: 2.4rem;
+  padding-left: 2.5rem;
   background: var(--surface-inset);
 }
 
@@ -974,7 +979,7 @@
     padding: 0;
     background: transparent;
     border: 0;
-    gap: 0.2rem;
+    gap: 0.25rem;
   }
 }
 
@@ -983,10 +988,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
   min-height: 40px;
   min-width: 0;
-  padding: 0.4rem 0.35rem;
+  padding: 0.5rem 0.25rem;
   border: 0;
   border-radius: var(--radius-xs);
   background: transparent;
@@ -1027,7 +1032,7 @@
   .hr-settings-tab {
     justify-content: flex-start;
     text-align: left;
-    padding: 0.6rem 0.75rem;
+    padding: 0.5rem 0.75rem;
     font-size: var(--fs-md);
     white-space: normal;
   }
@@ -1056,15 +1061,15 @@
   .hr-settings-tab-blurb {
     display: block;
     font-size: var(--fs-xs);
-    font-weight: 450;
+    font-weight: 400;
     color: var(--text-muted);
     line-height: 1.35;
-    margin-top: 0.1rem;
+    margin-top: 0.125rem;
   }
 }
 
 @media (max-width: 420px) {
-  .hr-settings-tab { font-size: 0.8rem; padding: 0.4rem 0.2rem; }
+  .hr-settings-tab { font-size: 0.8125rem; padding: 0.5rem 0.25rem; }
 }
 
 .hr-settings-count {
@@ -1072,10 +1077,10 @@
   place-items: center;
   min-width: 1.3rem;
   height: 1.3rem;
-  padding: 0 0.3rem;
+  padding: 0 0.25rem;
   border-radius: var(--radius-pill);
-  font-size: 0.68rem;
-  font-weight: 700;
+  font-size: 0.6875rem;
+  font-weight: 600;
   background: var(--neon-red);
   color: var(--text-on-neon);
   box-shadow: 0 0 8px rgb(var(--neon-red-rgb) / 0.6);

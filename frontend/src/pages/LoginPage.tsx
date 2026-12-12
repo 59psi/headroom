@@ -172,7 +172,7 @@ export function LoginPage() {
             <>
               <p className="hr-auth-lead">
                 {needsSetup
-                  ? 'Welcome! Create the owner account to secure this install.'
+                  ? 'Create the owner account to secure this install.'
                   : 'Sign in to your hat vault.'}
               </p>
 

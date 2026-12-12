@@ -1,3 +1,4 @@
+import { Icon } from '../components/ui/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -368,7 +369,7 @@ export function BulkImportPage() {
                         className="btn btn-outline-secondary btn-sm hr-import-remove"
                         aria-label={`Remove ${f.name}`}
                         onClick={() => removeFile(fileKey(f))}
-                      >×</button>
+                      ><Icon name="x" /></button>
                     </li>
                   ))}
                 </ol>

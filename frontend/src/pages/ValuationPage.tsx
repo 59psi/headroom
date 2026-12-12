@@ -257,7 +257,7 @@ export function ValuationPage() {
           </>
         }
       >
-        <BarList data={bases} colorize />
+        <BarList data={bases} />
       </Panel>
 
       <Panel

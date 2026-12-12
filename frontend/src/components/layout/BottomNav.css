@@ -42,7 +42,7 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  padding: 6px 2px;
+  padding: 8px 2px;
   color: var(--text-muted);
   /* Inter at 11px, sentence case. These were Orbitron caps at 9px — the
      smallest, hardest-to-read text in the app, on the one control used on

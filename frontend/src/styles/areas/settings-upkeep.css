@@ -11,7 +11,7 @@
 
 /* Secondary prose inside a card body: the skip reason, the retention line. */
 .hr-upkeep-note {
-  margin: 0 0 0.85rem;
+  margin: 0 0 0.75rem;
   font-size: var(--fs-sm);
   line-height: 1.5;
   color: var(--text-secondary);
@@ -22,8 +22,8 @@
    has to be the loudest thing in the card without shouting over the rest of
    the page. */
 .hr-upkeep-alert {
-  margin: 0 0 0.85rem;
-  padding: 0.6rem 0.85rem;
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
   font-size: var(--fs-sm);
   line-height: 1.5;
   color: var(--tint-red-light);
@@ -45,9 +45,9 @@
    break opportunity a phone can use — with its own line breaks kept, since
    the server's explanations are several paragraphs. */
 .hr-upkeep-error-text {
-  margin: 0.5rem 0 0.85rem;
+  margin: 0.5rem 0 0.75rem;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   line-height: 1.5;
   color: var(--text-muted);
   white-space: pre-line;
@@ -55,7 +55,7 @@
 }
 
 .hr-upkeep-fine {
-  margin: 0.3rem 0 0;
+  margin: 0.25rem 0 0;
   font-size: var(--fs-xs);
   line-height: 1.45;
   color: var(--text-muted);
@@ -67,7 +67,7 @@
 .hr-upkeep-bad-text { color: var(--tint-red); }
 
 p.hr-upkeep-bad-text {
-  margin: 0.4rem 0 0;
+  margin: 0.5rem 0 0;
   font-size: var(--fs-sm);
   line-height: 1.45;
 }
@@ -96,7 +96,7 @@ p.hr-upkeep-bad-text {
 
 /* ----- Backups ----------------------------------------------------- */
 
-.hr-upkeep-metrics { margin-bottom: 0.85rem; }
+.hr-upkeep-metrics { margin-bottom: 0.75rem; }
 
 .hr-upkeep-metric-sub {
   margin-top: 0.25rem;
@@ -122,7 +122,7 @@ p.hr-upkeep-bad-text {
   align-items: baseline;
   justify-content: space-between;
   gap: 0.25rem 1rem;
-  padding: 0.6rem 0.9rem;
+  padding: 0.5rem 1rem;
   border-top: 1px solid var(--border-soft);
 }
 
@@ -134,7 +134,7 @@ p.hr-upkeep-bad-text {
 .hr-upkeep-file-name {
   min-width: 0;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
@@ -166,7 +166,7 @@ p.hr-upkeep-bad-text {
   }
 }
 
-.hr-upkeep-more { margin-top: 0.6rem; }
+.hr-upkeep-more { margin-top: 0.5rem; }
 
 /* The restore steps in the card's help. Each carries a whole command, so the
    items get air between them; the commands themselves wrap anywhere (the
@@ -176,7 +176,7 @@ p.hr-upkeep-bad-text {
   padding-left: 1.25rem;
 }
 
-.hr-upkeep-restore > li + li { margin-top: 0.4rem; }
+.hr-upkeep-restore > li + li { margin-top: 0.5rem; }
 
 /* ----- Off-site backup --------------------------------------------- */
 
@@ -184,8 +184,8 @@ p.hr-upkeep-bad-text {
    exists for, on an inset panel so it reads as the current state rather than
    as more of the form. */
 .hr-upkeep-summary {
-  margin-bottom: 0.85rem;
-  padding: 0.8rem 0.95rem;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 1rem;
   background: var(--surface-inset);
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-sm);
@@ -194,7 +194,7 @@ p.hr-upkeep-bad-text {
 .hr-upkeep-dest {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.125rem;
 }
 
 .hr-upkeep-dest-provider {
@@ -211,15 +211,15 @@ p.hr-upkeep-bad-text {
 }
 
 .hr-upkeep-last {
-  margin-top: 0.7rem;
-  padding-top: 0.7rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
   border-top: 1px solid var(--border-soft);
   font-size: var(--fs-sm);
   line-height: 1.45;
 }
 
 .hr-upkeep-archive {
-  margin: 0.2rem 0 0;
+  margin: 0.25rem 0 0;
   font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
@@ -227,8 +227,8 @@ p.hr-upkeep-bad-text {
 /* The Test now result. Its detail is often several paragraphs of "here is
    what to fix", so its own line breaks are kept. */
 .hr-upkeep-result {
-  margin: 0 0 0.85rem;
-  padding: 0.6rem 0.85rem;
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
   font-size: var(--fs-sm);
   line-height: 1.5;
   white-space: pre-line;
@@ -241,11 +241,11 @@ p.hr-upkeep-bad-text {
 .hr-upkeep-result.is-ok { color: var(--tint-green-light); border-left-color: var(--neon-green); background: rgb(var(--neon-green-rgb) / 0.06); }
 .hr-upkeep-result.is-bad { color: var(--tint-red-light); border-left-color: var(--neon-red); background: rgb(var(--neon-red-rgb) / 0.08); }
 
-.hr-upkeep-setup { margin: 0.75rem 0 0.85rem; }
+.hr-upkeep-setup { margin: 0.75rem 0 0.75rem; }
 
 .hr-upkeep-setup-body {
-  margin-top: 0.6rem;
-  padding: 0.75rem 0.9rem;
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
   background: var(--surface-inset);
   border-left: 2px solid rgb(var(--neon-cyan-rgb) / 0.35);
   border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
@@ -253,15 +253,15 @@ p.hr-upkeep-bad-text {
 
 .hr-upkeep-steps {
   margin: 0;
-  padding-left: 1.1rem;
+  padding-left: 1rem;
   font-size: var(--fs-sm);
   line-height: 1.5;
   color: var(--text-secondary);
 }
 
-.hr-upkeep-steps > li + li { margin-top: 0.35rem; }
+.hr-upkeep-steps > li + li { margin-top: 0.25rem; }
 
-.hr-upkeep-steps + .hr-upkeep-fine { margin-top: 0.6rem; }
+.hr-upkeep-steps + .hr-upkeep-fine { margin-top: 0.5rem; }
 
 /* The "what you are sending" warning. Yellow for the rule and the words that
    matter; the rest in body ink, so eighty words of caution stay readable
@@ -276,32 +276,30 @@ p.hr-upkeep-bad-text {
 
 .hr-upkeep-warning strong { color: var(--neon-yellow); }
 
-.hr-upkeep-form .hr-eyebrow { margin-bottom: 0.6rem; }
+.hr-upkeep-form .hr-eyebrow { margin-bottom: 0.5rem; }
 
 .hr-upkeep-fields {
   display: grid;
-  gap: 0.85rem;
+  gap: 0.75rem;
 }
 
 @media (min-width: 768px) {
   .hr-upkeep-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
 }
 
-.hr-upkeep-form .form-label { margin-bottom: 0.35rem; }
+.hr-upkeep-form .form-label { margin-bottom: 0.25rem; }
 
 /* ----- Recent activity --------------------------------------------- */
 
-.hr-upkeep-timeline { margin-top: 0.1rem; }
+.hr-upkeep-timeline { margin-top: 0.125rem; }
 
 .hr-upkeep-day + .hr-upkeep-day { margin-top: 1rem; }
 
 .hr-upkeep-day-label {
-  margin: 0 0 0.35rem;
+  margin: 0 0 0.25rem;
   font-family: var(--font-body);
   font-size: var(--fs-2xs);
-  font-weight: 650;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
@@ -328,7 +326,7 @@ p.hr-upkeep-bad-text {
   position: relative;
   display: flex;
   gap: 0.75rem;
-  padding: 0.4rem 0;
+  padding: 0.5rem 0;
 }
 
 .hr-upkeep-event-dot {
@@ -337,7 +335,7 @@ p.hr-upkeep-bad-text {
   flex: none;
   width: 11px;
   height: 11px;
-  margin-top: 0.3rem;
+  margin-top: 0.25rem;
   border-radius: 50%;
   background: var(--bg-card);
   border: 2px solid var(--border-bright);
@@ -397,8 +395,8 @@ p.hr-upkeep-bad-text {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.1rem 0.6rem;
-  margin-top: 0.1rem;
+  gap: 0.125rem 0.5rem;
+  margin-top: 0.125rem;
   font-size: var(--fs-xs);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
@@ -406,7 +404,7 @@ p.hr-upkeep-bad-text {
 
 .hr-upkeep-event-kind {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.6875rem;
   overflow-wrap: anywhere;
 }
 
@@ -424,16 +422,16 @@ p.hr-upkeep-bad-text {
 .hr-import-point-text {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.125rem;
   min-width: 0;
 }
 
 /* The staged file's name: the thing being confirmed, so it reads at full
    ink, and wraps anywhere — a backup name has no break a phone can use. */
 .hr-import-source {
-  margin: 0.35rem 0 0.4rem;
+  margin: 0.25rem 0 0.5rem;
   font-family: var(--font-mono);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   color: var(--text);
   overflow-wrap: anywhere;
 }

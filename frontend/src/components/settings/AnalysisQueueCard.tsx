@@ -1,3 +1,4 @@
+import { Icon } from '../ui/Icon';
 import { useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router';
@@ -330,7 +331,7 @@ export function AnalysisQueueCard() {
                       aria-expanded={open}
                       onClick={() => setOpenJob(open ? null : j.id)}
                     >
-                      <span aria-hidden="true" className="hr-run-caret">{open ? '▾' : '▸'}</span>
+                      <Icon name={open ? 'chevronDown' : 'chevronRight'} className="hr-btn-icon hr-run-caret" />
                       {j.status === 'running' ? 'running' : timeAgo(j.finished_at ?? j.started_at)}
                       {' · '}{j.done}/{j.total}
                       {j.failed > 0 && ` · ${j.failed} failed`}

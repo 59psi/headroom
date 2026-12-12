@@ -1,3 +1,4 @@
+import { Icon } from '../components/ui/Icon';
 import { useMemo, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
@@ -196,10 +197,7 @@ export function CasesPage() {
 
 function TagIcon() {
   return (
-    <svg className="hr-cr-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <path d="M2 2.75v4.5c0 .4.16.78.44 1.06l5.25 5.25a1.5 1.5 0 0 0 2.12 0l4.5-4.5a1.5 1.5 0 0 0 0-2.12L9.06 1.69A1.5 1.5 0 0 0 8 1.25H3.5A1.5 1.5 0 0 0 2 2.75Z" />
-      <circle cx="5.25" cy="4.75" r="1" fill="currentColor" stroke="none" />
-    </svg>
+    <Icon name="tag" className="hr-cr-icon" />
   );
 }
 

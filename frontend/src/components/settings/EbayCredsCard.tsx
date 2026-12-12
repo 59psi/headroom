@@ -1,3 +1,4 @@
+import { Icon } from '../ui/Icon';
 import { useId, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getEbayCreds, setEbayCreds, deleteEbayCreds, testEbayCreds } from '../../api/settings';
@@ -165,7 +166,7 @@ export function EbayCredsCard() {
               className={`alert ${ebayTestResult.ok ? 'alert-success' : 'alert-danger'} mt-3 mb-0 small`}
               role="status"
             >
-              {ebayTestResult.ok ? '✓ ' : '✗ '}{ebayTestResult.detail}
+              <Icon name={ebayTestResult.ok ? 'check' : 'x'} /> {ebayTestResult.detail}
               {!ebayTestResult.ok && (
                 <div className="hr-sd-legend mt-1">
                   Failed at: <code>{ebayTestResult.stage}</code>

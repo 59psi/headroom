@@ -52,14 +52,11 @@ export function BarList({
   data,
   max,
   emptyText = 'Nothing to chart yet.',
-  colorize = false,
 }: {
   data: ChartDatum[];
   /** Scale ceiling. Defaults to the largest value present. */
   max?: number;
   emptyText?: string;
-  /** Give each row its own series color instead of one accent for all. */
-  colorize?: boolean;
 }) {
   if (!data.length) {
     return <p className="text-muted small mb-0">{emptyText}</p>;
@@ -71,9 +68,12 @@ export function BarList({
 
   return (
     <div className="hr-barlist">
-      {data.map((d, i) => {
+      {data.map(d => {
         const width = `${Math.max((d.value / ceiling) * 100, d.value > 0 ? 1.5 : 0)}%`;
-        const color = d.color ?? (colorize ? seriesColor(i) : 'var(--neon-pink)');
+        // One accent for a single series: a color per bar read as categories
+        // the bars do not have. A datum's own color (a swatch, a fill state)
+        // still wins.
+        const color = d.color ?? 'var(--neon-pink)';
         const row = (
           <>
             <div className="hr-barlist-head">

@@ -54,7 +54,7 @@ main.container {
 /* ===== Typography ================================================ */
 h1, .h1 {
   font-family: var(--font-heading);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 1.5rem;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -75,17 +75,17 @@ h1 .accent,
    heading sizes in uppercase it read as every section shouting its name. */
 h2, h3, h4, h5, h6 {
   font-family: var(--font-body);
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--text);
 }
 
 h2, .h2 { font-size: var(--fs-xl); }
-h3, .h3 { font-size: 1.15rem; }
+h3, .h3 { font-size: 1.125rem; }
 h5, h6 { font-size: var(--fs-lg); }
 
 @media (min-width: 768px) {
-  h1, .h1 { font-size: 1.85rem; }
+  h1, .h1 { font-size: 1.75rem; }
 }
 
 .text-secondary { color: var(--text-secondary) !important; }
@@ -189,9 +189,9 @@ button.card:hover::before,
 .card-title {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
   font-family: var(--font-body);
-  font-weight: 650;
+  font-weight: 600;
   font-size: var(--fs-lg);
   letter-spacing: -0.01em;
   line-height: 1.3;
@@ -230,15 +230,15 @@ button.card:hover::before,
 .btn {
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: 0.9375rem;
   border-radius: var(--radius-sm);
-  padding: 0.6rem 1.1rem;
+  padding: 0.5rem 1rem;
   border: 1px solid transparent;
   transition: transform 0.12s ease, box-shadow 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
   text-decoration: none;
   letter-spacing: 0.02em;
   -webkit-tap-highlight-color: transparent;
@@ -251,14 +251,14 @@ button.card:hover::before,
 }
 
 .btn-sm {
-  font-size: 0.78rem;
-  padding: 0.4rem 0.8rem;
+  font-size: 0.75rem;
+  padding: 0.5rem 0.75rem;
   min-height: 36px;
 }
 
 .btn-lg {
   font-size: 1rem;
-  padding: 0.85rem 1.3rem;
+  padding: 0.75rem 1.25rem;
   min-height: 52px;
 }
 
@@ -272,7 +272,7 @@ button.card:hover::before,
   color: var(--text-on-neon);
   border: none;
   box-shadow: 0 2px 12px rgb(var(--neon-pink-rgb) / 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 0.01em;
 }
 
@@ -361,7 +361,7 @@ button.card:hover::before,
      ink .btn-primary uses on pink reads 5.9:1 here. */
   color: var(--text-on-neon);
   border: none;
-  font-weight: 650;
+  font-weight: 600;
   box-shadow: 0 2px 12px rgb(var(--neon-red-rgb) / 0.3);
 }
 
@@ -378,7 +378,7 @@ button.card:hover::before,
   border: none;
   color: var(--neon-cyan);
   text-decoration: none;
-  padding: 0.3rem 0.5rem;
+  padding: 0.25rem 0.5rem;
 }
 
 .btn-link:hover {
@@ -393,7 +393,7 @@ button.card:hover::before,
   border: 1px solid var(--border);
   color: var(--text);
   border-radius: var(--radius-sm);
-  padding: 0.65rem 0.9rem;
+  padding: 0.75rem 1rem;
   font-size: 16px;
   min-height: 44px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
@@ -429,8 +429,8 @@ button.card:hover::before,
 
 .form-select-sm,
 .form-control-sm {
-  font-size: 0.85rem;
-  padding: 0.4rem 0.7rem;
+  font-size: 0.875rem;
+  padding: 0.5rem 0.75rem;
   min-height: 36px;
 }
 
@@ -486,7 +486,7 @@ textarea.form-control {
   /* Kills the baseline descender gap. */
   vertical-align: top;
   line-height: 1.55;
-  padding: 0.7rem 0.9rem;
+  padding: 0.75rem 1rem;
   /* Three lines of real text plus the padding, rather than one touch target.
      Expressed in terms of the line-height above so the two cannot drift. */
   min-height: calc(1.55em * 3 + 1.4rem);
@@ -564,16 +564,16 @@ kbd {
    headings. */
 .form-label {
   font-family: var(--font-body);
-  font-weight: 550;
+  font-weight: 500;
   font-size: var(--fs-sm);
   letter-spacing: 0;
   color: var(--text-secondary);
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.5rem;
   display: block;
 }
 
 .form-text {
-  margin-top: 0.35rem;
+  margin-top: 0.25rem;
   font-size: var(--fs-xs);
   line-height: 1.45;
   color: var(--text-muted);
@@ -634,15 +634,13 @@ kbd {
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.25rem 0.6rem;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
   border-radius: var(--radius-pill);
   font-family: var(--font-body);
   font-size: var(--fs-2xs);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.3;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   background: rgba(255, 255, 255, 0.06);
   color: var(--text);
   border: 1px solid var(--border);
@@ -668,7 +666,7 @@ kbd {
 .alert {
   border-radius: var(--radius-sm);
   padding: 0.75rem 1rem;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   border: 1px solid transparent;
 }
 
@@ -699,7 +697,7 @@ kbd {
 /* ===== Color swatches =========================================== */
 .color-swatches {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
   margin-top: 4px;
 }
@@ -714,7 +712,7 @@ kbd {
 
 /* The palette's color names under the dots. */
 .hr-swatch-names {
-  margin-top: 6px;
+  margin-top: 8px;
   letter-spacing: 0.04em;
 }
 
@@ -740,7 +738,7 @@ kbd {
   align-items: center;
   justify-content: center;
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   border-bottom: 1px dashed var(--border);
 }
 
@@ -811,7 +809,7 @@ kbd {
 
 .hr-hero p {
   color: var(--text-secondary);
-  font-size: 0.95rem;
+  font-size: 0.9375rem;
   margin: 0;
   position: relative;
 }
@@ -824,8 +822,8 @@ kbd {
 
 @media (min-width: 768px) {
   .hr-hero { padding: 2.5rem 2rem; }
-  .hr-hero h1 { font-size: 2.6rem; }
-  .hr-hero p { font-size: 1.05rem; }
+  .hr-hero h1 { font-size: 2.5rem; }
+  .hr-hero p { font-size: 1.0625rem; }
 }
 
 /* ===== Stat rail =================================================
@@ -863,8 +861,8 @@ kbd {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.15rem;
-  padding: 0.85rem 0.4rem;
+  gap: 0.125rem;
+  padding: 0.75rem 0.5rem;
   /* Comfortably past the 44px tap-target floor even at the smallest size. */
   min-height: 72px;
   text-decoration: none;
@@ -895,9 +893,7 @@ kbd {
 
 .hr-stat-cap {
   font-family: var(--font-body);
-  font-size: 0.6rem;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
+  font-size: 0.6875rem;
   color: var(--text-muted);
 }
 
@@ -913,8 +909,8 @@ kbd {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.35rem;
-  padding: 0.6rem 0.5rem;
+  gap: 0.25rem;
+  padding: 0.5rem 0.5rem;
   min-height: 44px;
   font-size: 0.75rem;
   color: var(--text-secondary);
@@ -934,7 +930,7 @@ kbd {
 
 .hr-stat-sub b {
   font-family: var(--font-mono);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--neon-cyan);
 }
 
@@ -959,22 +955,20 @@ kbd {
 .hr-tile {
   background: rgba(255, 255, 255, 0.03);
   border-radius: var(--radius-sm);
-  padding: 0.7rem 0.75rem;
+  padding: 0.75rem 0.75rem;
   min-width: 0;
 }
 
 .hr-tile-label {
   font-family: var(--font-body);
-  font-size: 0.58rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  font-size: 0.6875rem;
   color: var(--text-muted);
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.25rem;
 }
 
 .hr-tile-value {
   font-family: var(--font-mono);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 1.25rem;
   line-height: 1.1;
   /* Long dollar totals must shrink rather than overflow the tile on a phone. */
@@ -991,7 +985,7 @@ kbd {
 .hr-tile-muted .hr-tile-value { color: var(--text-secondary); }
 
 .hr-tile-sub {
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   color: var(--text-muted);
   margin-top: 0.25rem;
   line-height: 1.35;
@@ -1002,7 +996,7 @@ kbd {
 .hr-barlist {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 
 .hr-barlist-row { min-width: 0; }
@@ -1039,7 +1033,7 @@ kbd {
 }
 
 .hr-barlist-label {
-  font-size: 0.82rem;
+  font-size: 0.8125rem;
   color: var(--text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1049,7 +1043,7 @@ kbd {
 
 .hr-barlist-value {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   color: var(--text-secondary);
   flex-shrink: 0;
 }
@@ -1089,8 +1083,6 @@ kbd {
 .hr-donut-center-label {
   font-family: var(--font-body);
   font-size: 8px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   fill: var(--text-muted);
 }
 
@@ -1102,14 +1094,14 @@ kbd {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.5rem;
 }
 
 .hr-donut-legend li {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   min-width: 0;
 }
 
@@ -1138,7 +1130,7 @@ kbd {
 
 .hr-legend-pct {
   color: var(--text-muted);
-  margin-left: 0.4rem;
+  margin-left: 0.5rem;
 }
 
 /* A long series scrolls inside its card rather than widening the page. */
@@ -1223,22 +1215,20 @@ kbd {
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 1.25rem 1rem 0.85rem;
+  padding: 1.25rem 1rem 0.75rem;
   background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
   color: var(--text);
 }
 
 .hr-carousel .carousel-caption h6 {
-  font-size: 0.95rem;
-  margin-bottom: 0.15rem;
+  font-size: 0.9375rem;
+  margin-bottom: 0.125rem;
   color: var(--text);
 }
 
 .hr-carousel .carousel-caption small {
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   color: var(--neon-cyan);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 
 .carousel-control-prev,
@@ -1247,7 +1237,7 @@ kbd {
   top: 50%;
   width: 44px;
   height: 44px;
-  margin-top: -22px;
+  margin-top: -24px;
   background: rgba(0, 0, 0, 0.5);
   border: 1px solid var(--border);
   border-radius: 50%;
@@ -1303,9 +1293,7 @@ kbd {
 .hr-crash-title {
   margin-top: 0;
   font-family: var(--font-mono);
-  font-size: 1.1rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 1.125rem;
   color: var(--neon-red);
 }
 
@@ -1377,7 +1365,7 @@ kbd {
 
 .modal-title {
   font-family: var(--font-body);
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.01em;
   font-size: var(--fs-lg);
   color: var(--text);
@@ -1411,7 +1399,13 @@ kbd {
   border-radius: 50%;
 }
 
-.btn-close::before { content: '×'; }
+.btn-close::before {
+  content: '';
+  width: 1em;
+  height: 1em;
+  background: currentColor;
+  mask: var(--icon-x) center / contain no-repeat;
+}
 .btn-close:hover { background: var(--bg-elevated); color: var(--text); }
 
 /* ===== Spin ==================================================== */
@@ -1447,7 +1441,7 @@ kbd {
   gap: 0.75rem;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 1.4rem;
+  font-size: 1.375rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   background: var(--gradient-sunset);
@@ -1468,7 +1462,7 @@ kbd {
 
 /* Mobile: tighten things up so the wordmark + logo never overflow */
 @media (max-width: 991.98px) {
-  .navbar .navbar-brand { font-size: 1.2rem; gap: 0.55rem; }
+  .navbar .navbar-brand { font-size: 1.25rem; gap: 0.5rem; }
   .navbar .navbar-brand img { height: 42px; }
 }
 
@@ -1486,26 +1480,24 @@ kbd {
   background: var(--surface-inset);
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-sm);
-  padding: 0.7rem 0.9rem;
+  padding: 0.75rem 1rem;
 }
 
-/* Eyebrow: small tracked caps in the body face. Orbitron at 10px was the
+/* Eyebrow: a small sentence-case label in the body face. Orbitron at 10px was the
    hardest text in the app to read and carried no information the words
    didn't. */
 .hr-metric-label {
   font-family: var(--font-body);
   font-size: var(--fs-2xs);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
   color: var(--text-muted);
   margin-bottom: 0.25rem;
 }
 
 .hr-metric-value {
   font-family: var(--font-mono);
-  font-size: 1.05rem;
-  font-weight: 650;
+  font-size: 1.0625rem;
+  font-weight: 600;
   color: var(--text);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -1520,8 +1512,8 @@ kbd {
    card's status pill now; these are the name and the addresses. */
 .hr-net-name {
   font-family: var(--font-mono);
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: 1.0625rem;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
@@ -1530,17 +1522,15 @@ kbd {
 .hr-net-list {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.15rem 0.75rem;
-  margin-top: 0.6rem;
-  padding-top: 0.6rem;
+  gap: 0.125rem 0.75rem;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
   border-top: 1px solid var(--border);
 }
 
 .hr-net-label {
   font-family: var(--font-body);
-  font-size: 0.6rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-size: 0.6875rem;
   color: var(--text-muted);
   align-self: center;
 }
@@ -1549,7 +1539,7 @@ kbd {
    is wider than a phone. Break it anywhere rather than let it push the card. */
 .hr-net-value {
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--text-secondary);
   overflow-wrap: anywhere;
 }
@@ -1558,7 +1548,6 @@ kbd {
    absence rather than an address. */
 .hr-net-value.is-absent {
   color: var(--text-muted);
-  font-style: italic;
 }
 
 /* Same problem, same fix: headroom-backup-2026-08-26T05-41-08Z.tar.gz has no
@@ -1586,9 +1575,9 @@ kbd {
   overflow: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   line-height: 1.5;
-  padding: 0.7rem 0.85rem;
+  padding: 0.75rem 0.75rem;
   margin: 0;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -1598,7 +1587,7 @@ kbd {
 
 .hr-price {
   font-family: var(--font-mono);
-  font-weight: 700;
+  font-weight: 600;
   background: var(--gradient-cyan-purple);
   -webkit-background-clip: text;
   background-clip: text;
@@ -1613,9 +1602,7 @@ kbd {
 
 .hr-tier-label {
   font-family: var(--font-body);
-  font-size: 0.6rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  font-size: 0.6875rem;
   color: var(--text-muted);
 }
 
@@ -1637,9 +1624,9 @@ kbd {
 .hr-analysis-status {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
   min-height: 26px;
-  padding: 0.25rem 0.6rem;
+  padding: 0.25rem 0.5rem;
   border-radius: var(--radius-pill);
   font-family: var(--font-body);
   font-size: var(--fs-xs);
@@ -1717,14 +1704,12 @@ kbd {
 /* ===== Tables ===================================================== */
 /* One table in the app (the construction audit). Designed rather than left at
    the browser default, which rendered a Windows-95 grid inside a neon card. */
-.table { width: 100%; border-collapse: collapse; color: var(--text); font-size: 0.9rem; }
-.table th, .table td { padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.table { width: 100%; border-collapse: collapse; color: var(--text); font-size: 0.875rem; }
+.table th, .table td { padding: 0.5rem 0.5rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
 .table thead th {
   color: var(--text-secondary);
   font-weight: 600;
   font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   border-bottom-color: rgb(var(--neon-cyan-rgb) / 0.35);
 }
 .table tbody tr:last-child td { border-bottom: 0; }
@@ -1751,10 +1736,10 @@ kbd {
 .hr-run-row {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
   width: 100%;
   min-height: 44px;
-  padding: 0.25rem 0.35rem;
+  padding: 0.25rem 0.25rem;
   background: none;
   border: 1px solid transparent;
   border-radius: 6px;
@@ -1767,13 +1752,13 @@ kbd {
 .hr-run-row:hover,
 .hr-run-row:focus-visible { border-color: var(--border); color: var(--text); }
 
-.hr-run-caret { color: var(--neon-cyan); font-size: 0.7rem; }
+.hr-run-caret { color: var(--neon-cyan); font-size: 0.6875rem; }
 
 /* The expanded log. Bounded and scrollable: a run covers the whole collection,
    and letting it grow unbounded would push every control below it off-screen. */
 .hr-run-log {
   margin: 0.25rem 0 0.5rem 0.75rem;
-  padding: 0.6rem 0.75rem;
+  padding: 0.5rem 0.75rem;
   border-left: 2px solid var(--border);
   max-height: 22rem;
   overflow-y: auto;
@@ -1827,7 +1812,7 @@ kbd {
 .text-end { text-align: right !important; }
 .text-decoration-none { text-decoration: none !important; }
 
-.small { font-size: 0.85rem !important; }
+.small { font-size: 0.875rem !important; }
 
 .w-100 { width: 100% !important; }
 .h-100 { height: 100% !important; }
@@ -1878,9 +1863,7 @@ body.hr-keyboard-open .bottom-nav {
 .hr-case-group {
   padding: 0.5rem 0.75rem 0.25rem;
   font-family: var(--font-body);
-  font-size: 0.68rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 0.6875rem;
   color: var(--text-muted);
 }
 
@@ -1894,7 +1877,7 @@ body.hr-keyboard-open .bottom-nav {
 .hr-case-id { font-weight: 600; }
 
 .hr-case-meta {
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
@@ -1909,9 +1892,7 @@ body.hr-keyboard-open .bottom-nav {
 .hr-case-option.is-unavailable:hover { background: transparent; color: inherit; }
 
 .hr-case-why {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 0.6875rem;
   color: var(--neon-orange);
 }
 
@@ -1919,7 +1900,7 @@ body.hr-keyboard-open .bottom-nav {
 
 .hr-case-empty {
   padding: 0.75rem;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   color: var(--text-muted);
 }
 
@@ -1928,13 +1909,11 @@ body.hr-keyboard-open .bottom-nav {
    error to be alarmed by. */
 .hr-case-overfull {
   color: var(--neon-orange);
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 0.75rem;
 }
 
 .hr-tag-url-row .form-control {
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
 }
 
 /* The cases line under the collection totals. Set apart from the tiles

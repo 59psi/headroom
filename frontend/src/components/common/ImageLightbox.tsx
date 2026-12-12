@@ -1,3 +1,4 @@
+import { Icon } from '../ui/Icon';
 import { useCallback, useRef, useState } from 'react';
 import { useDialogKeys } from './Modal';
 import { portalToBody } from './ModalPortal';
@@ -65,7 +66,7 @@ export function ImageLightbox({ src, alt = '', hat = false }: Props) {
             onClick={e => { e.stopPropagation(); setOpen(false); }}
             aria-label="Close"
           >
-            ×
+            <Icon name="x" />
           </button>
           <img
             src={src}
