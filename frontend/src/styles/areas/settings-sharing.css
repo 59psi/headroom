@@ -38,15 +38,15 @@
 .hr-guest-scope {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-  gap: 0.9rem 1.5rem;
+  gap: 1rem 1.5rem;
   margin: 1rem 0 0.75rem;
-  padding: 0.9rem 1rem;
+  padding: 1rem 1rem;
   border-radius: var(--radius-sm);
   background: var(--surface-inset);
   border: 1px solid var(--border-soft);
 }
 
-.hr-guest-scope .hr-eyebrow { margin-bottom: 0.4rem; }
+.hr-guest-scope .hr-eyebrow { margin-bottom: 0.5rem; }
 
 .hr-guest-list {
   list-style: none;
@@ -54,7 +54,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.25rem;
   font-size: var(--fs-sm);
   line-height: 1.4;
 }
@@ -66,25 +66,27 @@
   color: var(--text-secondary);
 }
 
+/* The mark is decoration — the group label above says which list this is —
+   so it is an empty, masked box with nothing to announce. Top-aligned to the
+   first line (an empty box has no baseline to share with the text). */
 .hr-guest-list li::before {
+  content: '';
   flex: none;
+  align-self: flex-start;
   width: 1em;
-  text-align: center;
-  font-weight: 700;
+  height: 1em;
+  margin-top: 0.25em;
+  background: currentColor;
 }
 
-/* The glyph is decoration — the group label above says which list this is —
-   so the alt-text form gives it an empty name where it is supported. */
 .hr-guest-list.is-shown li::before {
-  content: '✓';
-  content: '✓' / '';
   color: var(--neon-cyan);
+  mask: var(--icon-check) center / contain no-repeat;
 }
 
 .hr-guest-list.is-withheld li::before {
-  content: '✕';
-  content: '✕' / '';
   color: var(--neon-pink);
+  mask: var(--icon-x) center / contain no-repeat;
 }
 
 /* ----- Share links -------------------------------------------------- */
@@ -103,7 +105,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
-  padding: 0.7rem 0.75rem 0.7rem 0.9rem;
+  padding: 0.75rem 0.75rem 0.75rem 1rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-soft);
   background: var(--surface-inset);
@@ -127,7 +129,7 @@
 .hr-share-text {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
+  gap: 0.125rem;
   flex: 1 1 11rem;
   min-width: 0;
 }
@@ -145,7 +147,7 @@
 
 /* A link that never expires is the one worth a second look. */
 .hr-share-expiry.is-never { color: var(--neon-yellow); }
-.hr-share-expiry.is-expired { color: var(--text-muted); font-style: italic; }
+.hr-share-expiry.is-expired { color: var(--text-muted); }
 
 .hr-share-actions {
   display: flex;
@@ -184,7 +186,7 @@
 .hr-export-options {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.25rem;
 }
 
 .hr-export-options .form-check { align-items: center; }
@@ -195,12 +197,12 @@
    split into side-by-side columns on a phone. */
 .hr-export-options .form-check-label {
   display: block;
-  padding: 0.3rem 0;
+  padding: 0.25rem 0;
   cursor: pointer;
 }
 
 @media (pointer: coarse) {
-  .hr-export-options .form-check-label { padding: 0.7rem 0; }
+  .hr-export-options .form-check-label { padding: 0.75rem 0; }
 }
 
 .hr-export-options .form-check-input { margin-top: 0; }
@@ -240,23 +242,23 @@
 .hr-share-recipe a:hover { text-decoration-color: currentColor; }
 
 .hr-share-steps {
-  padding-left: 1.3rem;
+  padding-left: 1.25rem;
   margin: 0 0 0.75rem;
 }
 
-.hr-share-steps > li + li { margin-top: 0.55rem; }
+.hr-share-steps > li + li { margin-top: 0.5rem; }
 
 .hr-share-steps > li::marker {
   color: var(--neon-cyan);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .hr-share-steps ul {
-  padding-left: 1.1rem;
-  margin: 0.35rem 0 0;
+  padding-left: 1rem;
+  margin: 0.25rem 0 0;
 }
 
-.hr-share-steps ul > li + li { margin-top: 0.3rem; }
+.hr-share-steps ul > li + li { margin-top: 0.25rem; }
 
 /* The import URL field: the global size is 16px (no iOS zoom on focus); on
    a pointer screen it can afford to be smaller so the origin fits. */

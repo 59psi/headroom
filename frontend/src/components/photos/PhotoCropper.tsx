@@ -1,3 +1,4 @@
+import { Icon } from '../ui/Icon';
 import { useCallback, useState } from 'react';
 import Cropper, { type Area } from 'react-easy-crop';
 import { Modal } from '../common/Modal';
@@ -172,13 +173,13 @@ export function PhotoCropper({ imageUrl, filename, onCancel, onUseOriginal, onCr
             className="btn btn-outline-secondary btn-sm"
             aria-label="Rotate left 90°"
             onClick={() => setRotation(r => (r + 270) % 360)}
-          >↶ 90°</button>
+          ><Icon name="rotateLeft" /> 90°</button>
           <button
             type="button"
             className="btn btn-outline-secondary btn-sm"
             aria-label="Rotate right 90°"
             onClick={() => setRotation(r => (r + 90) % 360)}
-          >↷ 90°</button>
+          ><Icon name="rotateRight" /> 90°</button>
           <button
             type="button"
             className="btn btn-outline-secondary btn-sm"

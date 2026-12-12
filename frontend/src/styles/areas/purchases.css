@@ -9,7 +9,7 @@
 /* ----- Linking a purchase to a hat (both dialogs, and the review rows) ----- */
 .hr-pick-receipt {
   margin-bottom: 0.75rem;
-  padding-bottom: 0.6rem;
+  padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--border-soft);
 }
 
@@ -29,7 +29,7 @@
   gap: 0.75rem;
   width: 100%;
   min-height: 56px;
-  padding: 0.45rem 0.5rem;
+  padding: 0.5rem 0.5rem;
   border: 0;
   border-top: 1px solid var(--border-soft);
   border-radius: var(--radius-xs);
@@ -75,11 +75,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
-  margin-top: 0.2rem;
+  margin-top: 0.25rem;
 }
 
 .hr-pick-chip {
-  padding: 0 0.4rem;
+  padding: 0 0.5rem;
   border: 1px solid var(--border);
   border-radius: 999px;
   font-size: var(--fs-2xs);
@@ -92,7 +92,7 @@
 }
 
 .hr-pick-note {
-  margin-top: 0.15rem;
+  margin-top: 0.125rem;
   font-size: var(--fs-xs);
   color: var(--neon-orange);
 }

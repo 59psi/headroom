@@ -387,7 +387,7 @@ export function StatsPage() {
           className="hr-cp-span"
           description="Each hat is valued from the best signal it has. Weaker bases are worth knowing about."
         >
-          <BarList data={bases} colorize />
+          <BarList data={bases} />
         </Panel>
       </Section>
 
@@ -409,31 +409,29 @@ export function StatsPage() {
               label: labels.style,
               href: key => `/hats?style=${encodeURIComponent(key)}`,
             })}
-            colorize
           />
         </Panel>
 
         <Panel title="By size" as="h3">
-          <BarList data={countBy(hats, h => h.size, { label: labels.size })} colorize />
+          <BarList data={countBy(hats, h => h.size, { label: labels.size })} />
         </Panel>
 
         <Panel title="By brand" as="h3" description="Hats with no brand identified are left out.">
-          <BarList data={countBy(hats, h => h.brand, { limit: 12 })} colorize />
+          <BarList data={countBy(hats, h => h.brand, { limit: 12 })} />
         </Panel>
 
         <Panel title="By construction" as="h3" description="Hats with no construction recorded are left out.">
-          <BarList data={countBy(hats, h => h.construction, { limit: 12 })} colorize />
+          <BarList data={countBy(hats, h => h.construction, { limit: 12 })} />
         </Panel>
 
         <Panel title="Top colorways" as="h3">
-          <BarList data={countBy(hats, h => h.colorway, { limit: 12 })} colorize />
+          <BarList data={countBy(hats, h => h.colorway, { limit: 12 })} />
         </Panel>
 
         <Panel title="Artist & collab series" as="h3">
           <BarList
             data={countBy(hats, h => h.artist_series, { limit: 12 })}
             emptyText="No collab or artist series recorded yet."
-            colorize
           />
         </Panel>
 
@@ -445,11 +443,11 @@ export function StatsPage() {
       {/* ===== Where it all lives ===== */}
       <Section id="stats-where" title="Where it lives">
         <Panel title="Hats by room" as="h3">
-          <BarList data={countBy(hats, h => h.room_name)} colorize />
+          <BarList data={countBy(hats, h => h.room_name)} />
         </Panel>
 
         <Panel title="Value by room" as="h3">
-          <BarList data={valueByRoom} colorize />
+          <BarList data={valueByRoom} />
         </Panel>
 
         <Panel title="Fullest cases" as="h3" className="hr-cp-span" description="Full in pink, overfull in orange.">

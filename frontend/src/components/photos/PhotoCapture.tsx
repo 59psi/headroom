@@ -1,3 +1,4 @@
+import { Icon } from '../ui/Icon';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 
 // The cropper (react-easy-crop and its canvas work) loads when a photo is
@@ -117,13 +118,7 @@ export function PhotoCapture({
         // placard with a separate "Capture / Upload" button under it — two
         // things to read before the one thing to tap.
         <button type="button" className="hr-photo-drop" onClick={open}>
-          <svg className="hr-photo-drop-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M4 8h3l1.6-2.4A1.5 1.5 0 0 1 9.9 5h4.2a1.5 1.5 0 0 1 1.3.6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"
-              fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"
-            />
-            <circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          </svg>
+          <Icon name="camera" className="hr-photo-drop-icon" />
           <span className="hr-photo-drop-title">Add a photo</span>
           <span className="hr-photo-drop-hint">
             Take one or choose from your library

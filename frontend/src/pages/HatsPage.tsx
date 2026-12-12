@@ -1,3 +1,4 @@
+import { Icon } from '../components/ui/Icon';
 import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
@@ -51,12 +52,12 @@ const VIEW_OPTIONS: ReadonlyArray<SegmentedOption<View>> = [
   {
     value: 'list',
     label: 'List view',
-    icon: <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="0" y="1" width="16" height="3" rx="1"/><rect x="0" y="6.5" width="16" height="3" rx="1"/><rect x="0" y="12" width="16" height="3" rx="1"/></svg>,
+    icon: <Icon name="list" />,
   },
   {
     value: 'gallery',
     label: 'Gallery view',
-    icon: <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="7" height="7" rx="1"/><rect x="9" y="0" width="7" height="7" rx="1"/><rect x="0" y="9" width="7" height="7" rx="1"/><rect x="9" y="9" width="7" height="7" rx="1"/></svg>,
+    icon: <Icon name="grid" />,
   },
 ];
 
@@ -229,9 +230,7 @@ export function HatsPage() {
       actions={
         <>
           <Link to="/hats/import" className="btn btn-outline-secondary btn-sm" aria-label="Bulk import" title="Bulk import">
-            <svg className="hr-cp-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M8 11V2.5M4.5 6 8 2.5 11.5 6M2.5 13.5h11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <Icon name="upload" className="hr-btn-icon hr-cp-icon" />
             Import
           </Link>
           <Link to="/hats/new" className="btn btn-primary btn-sm">Add hat</Link>

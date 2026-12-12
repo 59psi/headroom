@@ -54,7 +54,7 @@ export function PickList({ rows, label, onPick }: {
         type="search"
         className="form-control mb-2"
         aria-label={label}
-        placeholder="Search…"
+        placeholder="Search"
         value={query}
         onChange={e => setQuery(e.target.value)}
       />

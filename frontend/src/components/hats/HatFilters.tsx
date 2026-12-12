@@ -1,3 +1,4 @@
+import { Icon } from '../ui/Icon';
 import { useEffect, useId, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -371,7 +372,7 @@ export function ActiveFilterChips({ state, extras = [], onClearExtras }: {
           onClick={c.onRemove}
         >
           {c.label}
-          <span className="hr-cp-chip-x" aria-hidden="true">×</span>
+          <span className="hr-cp-chip-x" aria-hidden="true"><Icon name="x" /></span>
         </button>
       ))}
       {chips.length > 1 && (
@@ -398,9 +399,7 @@ export function FilterToggleButton({ activeCount, isOpen, onToggle }: {
       onClick={() => onToggle(!isOpen)}
       aria-expanded={isOpen}
     >
-      <svg className="hr-cp-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <path d="M2 3h12M4.5 8h7M7 13h2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      </svg>
+      <Icon name="filter" className="hr-btn-icon hr-cp-icon" />
       Filters
       {activeCount > 0 && (
         <span className="hr-cp-count-badge">

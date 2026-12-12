@@ -1,3 +1,4 @@
+import { Icon } from '../components/ui/Icon';
 import { isNotFound } from '../api/client';
 import { ErrorNote, describeError } from '../components/common/ErrorNote';
 import { useState, useEffect, useRef } from 'react';
@@ -520,7 +521,7 @@ export function EditHatPage() {
                     .map((c, j) => ({ ...c, dominance_rank: j + 1 }));
                   setColors(updated);
                 }}
-              >×</button>
+              ><Icon name="x" /></button>
             </div>
           ))}
         </Panel>

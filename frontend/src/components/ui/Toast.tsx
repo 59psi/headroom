@@ -1,3 +1,4 @@
+import { Icon } from './Icon';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { portalToBody } from '../common/ModalPortal';
 
@@ -115,7 +116,7 @@ function Toast({ item, onDismiss }: { item: ToastItem; onDismiss: (id: number) =
       onBlur={() => setPaused(false)}
     >
       <span className="hr-toast-icon" aria-hidden="true">
-        {item.tone === 'success' ? '✓' : item.tone === 'error' ? '!' : 'i'}
+        <Icon name={item.tone === 'success' ? 'check' : item.tone === 'error' ? 'exclaim' : 'info'} />
       </span>
       <span className="hr-toast-msg">{item.message}</span>
       {item.action && (
@@ -133,7 +134,7 @@ function Toast({ item, onDismiss }: { item: ToastItem; onDismiss: (id: number) =
         aria-label="Dismiss notification"
         onClick={() => onDismiss(item.id)}
       >
-        ×
+        <Icon name="x" />
       </button>
     </div>
   );

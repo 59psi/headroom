@@ -6,6 +6,31 @@ All notable changes are documented here. This project follows
 
 ## [Unreleased]
 
+## [2.88.0] — 2026-12-12
+
+A design cleanup pass across every screen. The synthwave look is unchanged
+(same palette, glows, gradients and typefaces); what changed is the craft
+under it. Nothing to do on upgrade.
+
+### Changed
+
+- Spacing sits on a 4px grid everywhere, so rows, cards and controls of the
+  same kind share the same padding and gaps.
+- One type scale: font sizes come from a short set of whole-pixel steps
+  (nothing smaller than 11px), and weights are 400, 500 or 600.
+- Small labels ("Est. sale value", "Hats", table headers, the desktop nav)
+  are set in sentence case instead of tracked capitals. The wordmark and page
+  titles keep their display capitals.
+- Icons are one line set at one stroke weight. The text symbols that stood
+  in for icons (edit, reanalyze, cutout, rotate, close, check, the toast
+  marks) are drawn icons now, and render the same on every device.
+- Stats charts with a single series use one color instead of a different
+  color per bar; the condition donut and the color chart keep theirs.
+- Copy: the hat page says "Series:" before an artist series, the first-run
+  screen drops its "Welcome!", the Claude key card and the hat page's
+  missing-key note name Claude instead of "AI", and the receipt picker's
+  search placeholder is just "Search".
+
 ## [2.87.1] — 2026-12-08
 
 Dependency updates, all published at least 7 days ago. Nothing to do on

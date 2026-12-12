@@ -15,7 +15,7 @@
 .hr-sd-metrics dd { margin: 0; }
 
 .hr-sd-metric-note {
-  margin-top: 0.3rem;
+  margin-top: 0.25rem;
   font-size: var(--fs-xs);
   line-height: 1.4;
   color: var(--text-secondary);
@@ -73,7 +73,7 @@
 .hr-sd-row-stack {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
+  gap: 0.125rem;
   min-width: 0;
 }
 
@@ -83,7 +83,7 @@
    alert fill: it is a plan to read, and the destructive button inside it is
    what carries the color. */
 .hr-sd-preview {
-  padding: 0.85rem 1rem;
+  padding: 0.75rem 1rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   border-left: 3px solid var(--neon-cyan);
@@ -95,7 +95,7 @@
 
 .hr-sd-preview-list {
   margin: 0 0 0.75rem;
-  padding-left: 1.1rem;
+  padding-left: 1rem;
   color: var(--text-secondary);
   line-height: 1.6;
 }
@@ -108,7 +108,7 @@
 /* An offer the card is making (fill colorways from order history). Same
    shape as the preview, cyan-edged: an opportunity, not a warning. */
 .hr-sd-callout {
-  padding: 0.85rem 1rem;
+  padding: 0.75rem 1rem;
   border-radius: var(--radius-sm);
   border: 1px solid rgb(var(--neon-cyan-rgb) / 0.28);
   border-left: 3px solid var(--neon-cyan);
@@ -140,7 +140,7 @@
 .hr-sd-checklist label {
   flex: 1;
   min-width: 0;
-  padding: 0.6rem 0;
+  padding: 0.5rem 0;
   font-size: var(--fs-sm);
   line-height: 1.4;
   cursor: pointer;
@@ -158,7 +158,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  padding: 0.8rem 0;
+  padding: 0.75rem 0;
   border-top: 1px solid var(--border-soft);
 }
 
@@ -172,8 +172,8 @@
 }
 
 .hr-sd-group-price {
-  font-size: 1.05rem;
-  font-weight: 650;
+  font-size: 1.0625rem;
+  font-weight: 600;
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
@@ -187,7 +187,7 @@
 /* The review list's lead-in: what "to check" means, and the bulk unlink. */
 .hr-sd-check-intro {
   margin-top: 0.75rem;
-  padding: 0.65rem 0.8rem;
+  padding: 0.75rem 0.75rem;
   border: 1px solid rgb(var(--neon-orange-rgb) / 0.35);
   border-radius: var(--radius-sm);
   background: rgb(var(--neon-orange-rgb) / 0.06);
@@ -200,8 +200,8 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.4rem 0.75rem;
-  margin-bottom: 0.35rem;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.25rem;
 }
 
 /* ----- Colorway catalog ---------------------------------------------- */
@@ -216,10 +216,10 @@
 .hr-sd-disclosure > summary {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
   min-height: 44px;
   list-style: none;
-  font-weight: 550;
+  font-weight: 500;
 }
 
 .hr-sd-disclosure > summary::-webkit-details-marker { display: none; }

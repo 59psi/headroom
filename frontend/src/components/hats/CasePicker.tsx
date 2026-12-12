@@ -234,7 +234,7 @@ export function CasePicker({
 
 /** Why this case can't take the hat — the thing a bare 409 never told you. */
 function unavailableReason(c: CaseRead, isBeanie: boolean): string {
-  if (isBeanie && c.regular_count > 0) return 'holds regular hats';
-  if (!isBeanie && c.beanie_count > 0) return 'holds beanies';
-  return 'full';
+  if (isBeanie && c.regular_count > 0) return 'Holds regular hats';
+  if (!isBeanie && c.beanie_count > 0) return 'Holds beanies';
+  return 'Full';
 }

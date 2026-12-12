@@ -1,3 +1,4 @@
+import { Icon } from '../ui/Icon';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -309,10 +310,10 @@ export function ClaudeModelCard() {
     checkNote = <p className="hr-an-result is-busy" role="status">Checking Claude answers with this model…</p>;
   } else if (check && check.modelId === current) {
     checkNote = check.result.ok
-      ? <p className="hr-an-result is-ok" role="status">✓ {check.result.detail}</p>
+      ? <p className="hr-an-result is-ok" role="status"><Icon name="check" /> {check.result.detail}</p>
       : (
         <div className="alert alert-danger small mt-3 mb-0" role="status">
-          ✗ {check.result.detail}
+          <Icon name="x" /> {check.result.detail}
         </div>
       );
   }

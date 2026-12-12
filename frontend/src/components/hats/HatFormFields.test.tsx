@@ -183,7 +183,7 @@ describe('HatBasicsCard', () => {
     const option = await screen.findByRole('option', { name: /A-001/ });
 
     expect(option).toBeDisabled();
-    expect(option).toHaveTextContent('holds regular hats');
+    expect(option).toHaveTextContent('Holds regular hats');
 
     await user.click(option);
     expect(onChange).not.toHaveBeenCalledWith('caseId', '4');

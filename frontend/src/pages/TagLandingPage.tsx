@@ -1,3 +1,4 @@
+import { Icon } from '../components/ui/Icon';
 import { useQuery } from '@tanstack/react-query';
 import { useParams, Link } from 'react-router';
 import { getHat } from '../api/hats';
@@ -96,9 +97,7 @@ export function TagLandingPage() {
       ) : wornToday ? (
         <div className="hr-tag-actions">
           <div className="hr-tag-done" role="status">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-              <path d="M5 12.5l4.5 4.5L19 7.5" />
-            </svg>
+            <Icon name="check" />
             Worn today
           </div>
           <button
