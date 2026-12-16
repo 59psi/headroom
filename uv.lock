@@ -791,7 +791,7 @@ requires-dist = [
     { name = "pydantic-settings" },
     { name = "python-multipart" },
     { name = "qrcode", specifier = ">=8.2" },
-    { name = "rembg", extras = ["cpu"], specifier = ">=2.0.88" },
+    { name = "rembg", extras = ["cpu"], specifier = ">=2.0.90" },
     { name = "sqlalchemy", extras = ["asyncio"] },
     { name = "starlette" },
     { name = "uvicorn", extras = ["standard"] },
@@ -1877,7 +1877,7 @@ wheels = [
 
 [[package]]
 name = "rembg"
-version = "2.0.88"
+version = "2.0.90"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "jsonschema" },
@@ -1889,9 +1889,9 @@ dependencies = [
     { name = "scipy" },
     { name = "tqdm" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/2d/f6/c9892712e43849cf3343da89d1e784fbb9e40d9a5a858a6fc72639bc95de/rembg-2.0.88.tar.gz", hash = "sha256:121d3c4b14aab2c9c9411e345c93d42202a0aca5205b514c50ab8ea088d5aef2", size = 56405, upload-time = "2026-11-24T13:55:17.33Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1b/63/03249371b6304f877e631d35b155e285de29cc46ac013a927884a75bfacf/rembg-2.0.90.tar.gz", hash = "sha256:a9d477975314aa753086f43ba209250c4ed4bedcdf91aef06bbdb682d577437e", size = 57528, upload-time = "2026-12-08T18:30:11.871Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/af/d0/731d0489ce71ab7e4e7971ae41a94ed942c2b459455dd610e162624ad125/rembg-2.0.88-py3-none-any.whl", hash = "sha256:f07b5299a8b6a6dbfa65832ee96b44180800a635eb19aa006de8587051ac0385", size = 71509, upload-time = "2026-11-24T13:55:18.292Z" },
+    { url = "https://files.pythonhosted.org/packages/79/63/ced737beda694aab7f268620e7e456d95220430cacfcf6e87d47c1c5af2e/rembg-2.0.90-py3-none-any.whl", hash = "sha256:9d837d2ea25d0dfd4746daf8b8de688d3d1169fee7c7a89be1600565850fdea0", size = 73330, upload-time = "2026-12-08T18:30:12.699Z" },
 ]
 
 [package.optional-dependencies]
